@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>POWER — Diseñamos tecnología. Transformamos operaciones.</title>
   <meta name="description" content="POWER Argentina: +25 años, +14.000 equipos instalados y +50 técnicos en todo el país. Soluciones de autoservicio, Order & Pay, medios de pago, biometría e ingeniería propia con servicio técnico ISO 9001." />
   <meta name="robots" content="index, follow" />
@@ -96,7 +96,7 @@
 
   <!-- Minimal Architectural Header (NEW POWER language) -->
   <header id="site-header" class="nav-glass fixed top-0 inset-x-0 z-40">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between gap-4">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-10 h-[62px] sm:h-[72px] flex items-center justify-between gap-3 sm:gap-4">
       <button
         type="button"
         data-route="home"
@@ -173,35 +173,46 @@
         <button
           id="mobile-menu-btn"
           type="button"
-          class="xl:hidden p-2 text-[#eeeff1]/85 hover:text-[#ffad79] cursor-pointer"
+          class="power-menu-btn xl:hidden inline-flex items-center justify-center w-11 h-11 -mr-1.5 text-[#eeeff1]/90 hover:text-[#ffad79] cursor-pointer"
           aria-label="Abrir menú de navegación"
           aria-expanded="false"
         >
-          <svg aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <line x1="3" y1="7" x2="21" y2="7"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="17" x2="21" y2="17"></line>
+          <svg aria-hidden="true" class="power-menu-btn__icon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <line class="power-menu-line power-menu-line--top" x1="3" y1="7" x2="21" y2="7"></line>
+            <line class="power-menu-line power-menu-line--mid" x1="3" y1="12" x2="21" y2="12"></line>
+            <line class="power-menu-line power-menu-line--bot" x1="3" y1="17" x2="21" y2="17"></line>
           </svg>
         </button>
       </div>
     </div>
 
     <!-- Collapsible Mobile/Tablet Drawer -->
-    <div id="mobile-menu" class="hidden xl:hidden border-t border-white/10 bg-[#09090a]/96 backdrop-blur-xl px-6 py-5">
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 text-sm">
-        <button type="button" data-route="home" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Inicio</button>
-        <button type="button" data-route="soluciones" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Soluciones</button>
-        <button type="button" data-route="order-and-pay" class="nav-link text-left py-2.5 border-b border-white/10 text-[#ffad79] cursor-pointer">Order &amp; Pay (ROI)</button>
-        <button type="button" data-route="servicio-tecnico" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Servicio técnico</button>
-        <button type="button" data-route="equipos" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Equipos</button>
-        <button type="button" data-route="ingenieria-fabricacion" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Ingeniería</button>
-        <button type="button" data-route="industrias" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Industrias</button>
-        <button type="button" data-route="proyectos" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Proyectos</button>
-        <button type="button" data-route="nosotros" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Nosotros</button>
-        <button type="button" data-route="contacto" class="nav-link text-left py-2.5 border-b border-[#ff5700]/60 text-[#ffad79] cursor-pointer">Contacto</button>
+    <div id="mobile-menu" class="hidden xl:hidden border-t border-white/10 bg-[#09090a] px-5 sm:px-6 pt-3 pb-5 shadow-[0_24px_56px_rgba(0,0,0,0.88)]">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-0.5 text-sm">
+        <button type="button" data-route="home" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Inicio</button>
+        <button type="button" data-route="soluciones" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Soluciones</button>
+        <button type="button" data-route="order-and-pay" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#ffad79] cursor-pointer">Order &amp; Pay (ROI)</button>
+        <button type="button" data-route="servicio-tecnico" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Servicio técnico</button>
+        <button type="button" data-route="equipos" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Equipos</button>
+        <button type="button" data-route="ingenieria-fabricacion" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Ingeniería</button>
+        <button type="button" data-route="industrias" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Industrias</button>
+        <button type="button" data-route="proyectos" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Proyectos</button>
+        <button type="button" data-route="nosotros" class="nav-link text-left min-h-[44px] py-2.5 border-b border-white/10 text-[#eeeff1]/90 cursor-pointer">Nosotros</button>
+        <button type="button" data-route="contacto" class="nav-link text-left min-h-[44px] py-2.5 border-b border-[#ff5700]/60 text-[#ffad79] cursor-pointer">Contacto</button>
+      </div>
+      <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <a href="https://wa.me/5491128252850?text=Hola%20POWER%2C%20quisiera%20consultar%20por%20equipos%20Omega%2C%20soluciones%20o%20servicio%20t%C3%A9cnico." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 min-h-[40px] text-[#25d366] font-semibold">
+          <span>WhatsApp directo</span>
+        </a>
+        <a href="tel:+5491152779500" class="inline-flex items-center min-h-[40px] text-[#a7a7ad] font-mono-tech">
+          +54 9 11 5277-9500
+        </a>
       </div>
     </div>
   </header>
+
+  <!-- Mobile Menu Dim Backdrop (tap outside to close) -->
+  <div id="mobile-menu-backdrop" class="hidden xl:hidden fixed inset-0 top-[62px] sm:top-[72px] z-30 bg-[#050507]/80" aria-hidden="true"></div>
 
   <!-- Right-Side Vertical Section Progress Indicator -->
   <nav
@@ -310,9 +321,9 @@
           </div>
           <div class="power-open-form__full">
             <label for="qq-msg">Detalle de operación o volumen estimado</label>
-            <textarea id="qq-msg" name="message" rows="3" required placeholder="Cantidad de locales/equipos, modelo de interés o requerimiento de mantenimiento..."></textarea>
+            <textarea id="qq-msg" name="message" rows="2" required placeholder="Cantidad de locales/equipos, modelo de interés o requerimiento de mantenimiento..."></textarea>
           </div>
-          <div class="power-open-form__full power-chapter-actions pt-1">
+          <div class="power-open-form__full power-chapter-actions power-quote-dialog__sticky-actions pt-1">
             <button type="submit" class="power-cta">Preparar solicitud ahora</button>
             <a id="qq-direct-wa" href="https://wa.me/5491128252850?text=Hola%20POWER%2C%20quiero%20solicitar%20una%20cotizaci%C3%B3n%20t%C3%A9cnica." target="_blank" rel="noopener noreferrer" class="power-editorial-link">
               <span>WhatsApp directo</span>

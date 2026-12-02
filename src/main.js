@@ -3879,6 +3879,7 @@
     let cachedTextTargetList = [];
     let cachedVertBtns = [];
     let cachedEquiposStageEl = null;
+    let cachedMobilePhotoStageEl = null;
 
     function refreshCachedRouteDom() {
       cachedSectionEls = currentSections.map((s) => document.getElementById(`sec-${s.id}`));
@@ -3890,7 +3891,31 @@
       }
       cachedVertBtns = Array.from(document.querySelectorAll('#sec-verticales .power-vertical-row [data-quick-quote]')).slice(0, 5);
       cachedEquiposStageEl = document.querySelector('#sec-s1 .power-hw-center');
+      cachedMobilePhotoStageEl = document.querySelector('.power-product-stage-mobile, .power-home-stage-mobile');
       cachedStopsDirty = true;
+    }
+
+    function getMobilePhotoStageFit(slug) {
+      const stageEl = cachedMobilePhotoStageEl || document.querySelector('.power-product-stage-mobile, .power-home-stage-mobile');
+      if (!stageEl) return null;
+      const rect = stageEl.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 40 || rect.bottom < 20 || rect.top > window.innerHeight - 20) return null;
+      const camZ = DEFAULT_CAM_POS.z + 0.75;
+      const m = getDomHeadingWorldMetrics(stageEl, camZ);
+      const texEntry = slug ? photoTextureCache.get(slug) : null;
+      const texW = texEntry ? texEntry.worldW : 2.3;
+      const texH = texEntry ? texEntry.worldH : 3.95;
+      const maxW = m.worldW * 0.78;
+      const maxH = m.worldH * 0.86;
+      const fitScale = Math.min(maxW / Math.max(texW, 0.01), maxH / Math.max(texH, 0.01), 0.72);
+      return {
+        worldX: m.worldX,
+        worldY: m.worldY,
+        worldW: m.worldW,
+        worldH: m.worldH,
+        scale: Math.max(0.24, fitScale),
+        rect
+      };
     }
 
     function getEquiposStageFit(slug, isDesktop) {
@@ -5022,6 +5047,16 @@
     let hasBootedRoute = false;
     const mobileMenu = document.getElementById('mobile-menu');
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenuBackdrop = document.getElementById('mobile-menu-backdrop');
+    function setMobileMenuOpen(open) {
+      if (!mobileMenu) return;
+      mobileMenu.classList.toggle('hidden', !open);
+      if (mobileMenuBackdrop) mobileMenuBackdrop.classList.toggle('hidden', !open);
+      if (mobileMenuBtn) {
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        mobileMenuBtn.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+      }
+    }
     const toastBox = document.getElementById('toast-box');
     const toastText = document.getElementById('toast-text');
 
@@ -5251,6 +5286,19 @@
     function renderRoiCalculatorHTML() {
       return `
         <div class="power-roi-calc" data-roi-calc>
+          <div class="power-roi-mobile-bar" aria-live="polite">
+            <div class="power-roi-mobile-bar__metrics">
+              <div>
+                <span>Impacto / mes</span>
+                <strong id="roi-mobile-total">USD 35.448</strong>
+              </div>
+              <div>
+                <span>Payback</span>
+                <strong id="roi-mobile-payback">&lt; 2 meses</strong>
+              </div>
+            </div>
+            <button type="button" data-roi-jump class="power-roi-mobile-bar__jump">Ver detalle</button>
+          </div>
           <div>
             <div class="power-roi-bar">
               <div class="power-roi-presets" role="group" aria-label="Perfil de operación">
@@ -5928,7 +5976,7 @@
         if (isClientsTextStage) {
           // Real crisp vector DOM <h2> dissolves pixel-for-pixel into 52,000 particles on scroll and reassembles cleanly on arrival
           return `
-            <section id="sec-${sec.id}" class="reveal-section power-section--center min-h-[100dvh] flex flex-col justify-center items-center py-24 px-6 sm:px-10">
+            <section id="sec-${sec.id}" class="reveal-section power-section--center min-h-[100dvh] flex flex-col justify-center items-center pt-20 pb-24 lg:py-24 px-5 sm:px-10">
               <div class="w-full max-w-[1080px] mx-auto pointer-events-auto">
                 <div class="power-client-head">
                   <h2 data-particle-text-target="sec-${sec.id}" class="power-particle-title">
@@ -5949,7 +5997,7 @@
           `;
         }
         return `
-          <section id="sec-${sec.id}" class="reveal-section power-section--center ${isHero ? 'is-hero' : ''} min-h-[100dvh] flex flex-col ${hasHeavyGrid ? 'justify-center gap-4' : 'justify-between'} items-center text-center pt-24 pb-16 px-6 sm:px-10">
+          <section id="sec-${sec.id}" class="reveal-section power-section--center ${isHero ? 'is-hero' : ''} min-h-[100dvh] flex flex-col ${hasHeavyGrid ? 'justify-center gap-3 sm:gap-4' : 'justify-between'} items-center text-center pt-20 pb-24 lg:pt-24 lg:pb-16 px-5 sm:px-10">
             ${hasHeavyGrid ? `
               <div class="max-w-3xl mx-auto space-y-3 pointer-events-auto reveal-item">
                 ${contextHTML}
@@ -6043,7 +6091,7 @@
       const visualCol = visualStageHTML || `<div class="hidden lg:block lg:col-span-6"></div>`;
 
       return `
-        <section id="sec-${sec.id}" class="reveal-section ${sec.contactForm ? 'power-section--form' : ''} ${isHero ? 'is-hero' : ''} min-h-[100dvh] flex items-center ${(sec.homePhotoShowcase || isSingleProductHero) ? 'pt-20 pb-20 lg:pt-24 lg:pb-24' : 'pt-24 pb-24'} px-5 sm:px-10">
+        <section id="sec-${sec.id}" class="reveal-section ${sec.contactForm ? 'power-section--form' : ''} ${isHero ? 'is-hero' : ''} min-h-[100dvh] flex items-center ${(sec.homePhotoShowcase || isSingleProductHero) ? 'pt-[4.6rem] pb-24 lg:pt-24 lg:pb-24' : 'pt-20 pb-24 lg:pt-24 lg:pb-24'} px-5 sm:px-10">
           <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
             ${isRightObj ? textBlock + visualCol : visualCol + textBlock}
           </div>
@@ -6258,6 +6306,10 @@
         root.querySelector('#roi-op-sav').textContent = fmtMoney(opSavUsd);
         root.querySelector('#roi-annual').textContent = fmtMoney(annualUsd);
         root.querySelector('#roi-payback').textContent = paybackText;
+        const mobTotal = root.querySelector('#roi-mobile-total');
+        const mobPayback = root.querySelector('#roi-mobile-payback');
+        if (mobTotal) mobTotal.textContent = fmtMoney(totalMonthUsd);
+        if (mobPayback) mobPayback.textContent = paybackText;
 
         lastProjectionSummary = `Proyección Order & Pay: ${stores} local(es), ${orders} pedidos/día por local, ticket promedio ${fmtMoney(ticketUsd)}, ${kiosks} terminal(es)/local (+${upliftPct}% ticket estimado). Impacto mensual proyectado: ${fmtMoney(totalMonthUsd)} (payback orientativo ${paybackText}).`;
       };
@@ -6295,6 +6347,11 @@
           item: `Order & Pay (${elStores.value} locales · ${Number(elStores.value) * Number(elKiosks.value)} terminales)`,
           detail: lastProjectionSummary
         });
+      });
+
+      root.querySelector('[data-roi-jump]')?.addEventListener('click', () => {
+        const outEl = root.querySelector('.power-roi-output');
+        if (outEl) outEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
       });
 
       recalc();
@@ -6349,6 +6406,7 @@
 
     function commitRouteMount(safeId, updateHash, opts = {}, prevVisual = null) {
       currentRouteId = safeId;
+      document.body.dataset.activeRoute = safeId;
       const page = ALL_ROUTES[safeId];
       currentSections = page.sections;
       document.title = page.title;
@@ -6361,8 +6419,7 @@
         }
       }
 
-      mobileMenu.classList.add('hidden');
-      if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      setMobileMenuOpen(false);
 
       document.querySelectorAll('.nav-link').forEach((el) => {
         const r = el.dataset.route;
@@ -6670,6 +6727,7 @@
     function openProductLightbox(slug) {
       const prod = OMEGA_PRODUCTS.find((p) => p.slug === slug);
       if (!prod || !lightboxDialog) return;
+      setMobileMenuOpen(false);
       activeLightboxSlug = slug;
       lightboxKicker.textContent = `${prod.category} — ${prod.installFormat}`;
       lightboxTitle.textContent = prod.title;
@@ -6738,6 +6796,7 @@
     }
 
     function openQuickQuote({ area = 'Order & Pay (Gastronomía y Retail)', item = '', detail = '' } = {}) {
+      setMobileMenuOpen(false);
       if (!qqDialog || !qqForm) {
         pendingQuote = { area, item };
         navigateTo('contacto', true, { scrollToId: 'sec-s1' });
@@ -7180,7 +7239,7 @@
         return;
       }
 
-      const routeBtn = e.target.closest('[data-route]');
+      const routeBtn = e.target.closest('button[data-route], a[data-route]');
       if (routeBtn) {
         e.preventDefault();
         navigateTo(routeBtn.dataset.route);
@@ -7591,13 +7650,20 @@
       syncScrollTarget();
     }, { passive: true });
 
-    // Mobile Menu Toggle
+    // Mobile Menu Toggle + Tap-Outside & Escape Dismiss
     if (mobileMenuBtn) {
       mobileMenuBtn.addEventListener('click', () => {
-        const isHidden = mobileMenu.classList.toggle('hidden');
-        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
       });
     }
+    if (mobileMenuBackdrop) {
+      mobileMenuBackdrop.addEventListener('click', () => setMobileMenuOpen(false));
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        setMobileMenuOpen(false);
+      }
+    });
 
     // 3D Settings Panel Wiring (guarded cleanly — hidden from flagship viewport)
     const panelAside = document.getElementById('particle-control-aside');
@@ -7764,18 +7830,19 @@
       particleUniforms.uMorph.value = 0.0;
       particleUniforms.uScatterScale.value = 1.0;
       particleUniforms.uBtnStage.value = sec.buttonStage ? 2.0 : 0.0;
-      particleUniforms.uOpacityScale.value = (sec.dimScene || sec.textStage) ? 0.0 : (isDesk ? 1.0 : (sec.buttonStage || sec.photoSlug ? 0.96 : 0.42));
+      particleUniforms.uOpacityScale.value = (sec.dimScene || sec.textStage) ? 0.0 : (isDesk ? 1.0 : (sec.buttonStage || sec.photoSlug ? 0.94 : (idx === 0 ? 0.46 : 0.34)));
       if (pulse) particleUniforms.uPulseTime.value = clock.elapsedTime;
       const eqFit = sec.equiposStage ? getEquiposStageFit(sec.photoSlug || activeEquiposSlug, isDesk) : null;
+      const mobPhotoFit = (!isDesk && sec.photoSlug && !sec.equiposStage) ? getMobilePhotoStageFit(sec.photoSlug) : null;
       const txtEl = sec.textStage ? getTextTargetEl(sec) : null;
       const txtAnchor = (txtEl && txtEl.getBoundingClientRect().width > 20) ? getDomHeadingWorldMetrics(txtEl) : null;
       heroGroup.position.set(
-        txtAnchor ? txtAnchor.worldX : (eqFit ? eqFit.worldX : (sec.buttonStage ? 0.0 : sideToX(sec.side, isDesk))),
-        txtAnchor ? txtAnchor.worldY : (eqFit ? eqFit.worldY : getRestYForSec(sec, isDesk)),
+        txtAnchor ? txtAnchor.worldX : (eqFit ? eqFit.worldX : (mobPhotoFit ? mobPhotoFit.worldX : (sec.buttonStage ? 0.0 : sideToX(sec.side, isDesk)))),
+        txtAnchor ? txtAnchor.worldY : (eqFit ? eqFit.worldY : (mobPhotoFit ? mobPhotoFit.worldY : getRestYForSec(sec, isDesk))),
         sec.dimScene ? -1.4 : 0.0
       );
-      const v = getRestViewForSec(sec, isDesk);
-      const fit = (sec.textStage || sec.buttonStage || eqFit) ? 1.0 : getViewportFitScale(isDesk);
+      const v = mobPhotoFit ? { yaw: 0.0, pitch: 0.0, scale: mobPhotoFit.scale } : getRestViewForSec(sec, isDesk);
+      const fit = (sec.textStage || sec.buttonStage || eqFit || mobPhotoFit) ? 1.0 : getViewportFitScale(isDesk);
       heroGroup.scale.setScalar(v.scale * fit);
       heroGroup.rotation.set(v.pitch, v.yaw, 0.0);
       const cam = getCameraPreset(sec, idx, isDesk);
@@ -7800,6 +7867,9 @@
         return { x: 0.0, y: 0.0, z: isDesktop ? baseZ - 0.55 : baseZ + 0.6, lookX: 0.0, lookY: 0.0, roll: 0.0 };
       }
       if (!isDesktop) {
+        if (sec.photoSlug) {
+          return { x: 0.0, y: 0.0, z: baseZ + 0.75, lookX: 0.0, lookY: 0.0, roll: 0.0 };
+        }
         return { x: 0.0, y: 0.45, z: baseZ + 0.9, lookX: 0.0, lookY: -0.25, roll: 0.0 };
       }
       // Bespoke shot-by-shot camera angles for Hero, alternating technical showcases, and centered network globe
@@ -8184,6 +8254,13 @@
           if (equiposFit) lastEquiposFitScale = equiposFit.scale;
         }
 
+        // Measure live mobile product stage bounds (.power-product-stage-mobile / .power-home-stage-mobile) so hardware sits cleanly ABOVE title text on all phones!
+        let mobPhotoFit = null;
+        if (!isDesktop && !equiposFit && (secA.photoSlug || secB.photoSlug || homePhotoSwap)) {
+          const fitSlug = activePhotoSlug || secA.photoSlug || secB.photoSlug;
+          mobPhotoFit = getMobilePhotoStageFit(fitSlug);
+        }
+
         const texEntry = activePhotoSlug ? photoTextureCache.get(activePhotoSlug) : null;
         if (texEntry && photoVisibility > 0.01) {
           if (photoPlaneMat.map !== texEntry.tex) {
@@ -8369,8 +8446,10 @@
         }
 
         // Completely hide 3D particles whenever a dimScene gallery, settled photoPlane, OR settled DOM vector text is displayed
-        const dimA = secA.dimScene ? 0.0 : (isDesktop ? 1.0 : (secA.textStage || secA.buttonStage || secA.photoSlug ? 0.92 : 0.42));
-        const dimB = secB.dimScene ? 0.0 : (isDesktop ? 1.0 : (secB.textStage || secB.buttonStage || secB.photoSlug ? 0.92 : 0.42));
+        const mobAmbientA = idxA === 0 ? 0.46 : 0.34;
+        const mobAmbientB = idxB === 0 ? 0.46 : 0.34;
+        const dimA = secA.dimScene ? 0.0 : (isDesktop ? 1.0 : (secA.textStage || secA.buttonStage || secA.photoSlug ? 0.94 : mobAmbientA));
+        const dimB = secB.dimScene ? 0.0 : (isDesktop ? 1.0 : (secB.textStage || secB.buttonStage || secB.photoSlug ? 0.94 : mobAmbientB));
         const baseOpacity = inDimTarget ? 0.0 : THREE.MathUtils.lerp(dimA, dimB, s);
         const photoParticleFactor = texEntry ? (1.0 - THREE.MathUtils.smoothstep(photoVisibility, 0.22, 0.92)) : 1.0;
         const textParticleFactor = nearTextStage ? (1.0 - THREE.MathUtils.smoothstep(domTextVis, 0.42, 0.96)) : 1.0;
@@ -8409,6 +8488,7 @@
           }
           if (sec.buttonStage) return 0.0;
           if (sec.equiposStage && equiposFit) return equiposFit.worldX;
+          if (!isDesktop && sec.photoSlug && !sec.equiposStage && mobPhotoFit) return mobPhotoFit.worldX;
           return sideToX(sec.side, isDesktop);
         };
         const yForSec = (sec) => {
@@ -8419,10 +8499,12 @@
           }
           if (sec.buttonStage) return 0.0;
           if (sec.equiposStage && equiposFit) return equiposFit.worldY;
+          if (!isDesktop && sec.photoSlug && !sec.equiposStage && mobPhotoFit) return mobPhotoFit.worldY;
           return getRestYForSec(sec, isDesktop);
         };
         const viewForSec = (sec) => {
           if (sec.equiposStage && equiposFit) return { yaw: 0.0, pitch: 0.0, scale: equiposFit.scale };
+          if (!isDesktop && sec.photoSlug && !sec.equiposStage && mobPhotoFit) return { yaw: 0.0, pitch: 0.0, scale: mobPhotoFit.scale };
           return getRestViewForSec(sec, isDesktop);
         };
 
@@ -8451,7 +8533,7 @@
           const destIdx = flightRef.toIdx;
           const destSec = currentSections[destIdx];
           const destView = viewForSec(destSec);
-          const destFitScale = (destSec.textStage || destSec.buttonStage || (destSec.equiposStage && equiposFit)) ? 1.0 : getViewportFitScale(isDesktop);
+          const destFitScale = (destSec.textStage || destSec.buttonStage || (destSec.equiposStage && equiposFit) || (!isDesktop && destSec.photoSlug && !destSec.equiposStage && mobPhotoFit)) ? 1.0 : getViewportFitScale(isDesktop);
 
           const endX = xForSec(destSec);
           const endY = yForSec(destSec) + photoBob;
@@ -8519,8 +8601,8 @@
           const vB = viewForSec(secB);
           const baseYaw = THREE.MathUtils.clamp(THREE.MathUtils.lerp(vA.yaw, vB.yaw, poseS), -0.48, 0.48);
           const basePitch = THREE.MathUtils.clamp(THREE.MathUtils.lerp(vA.pitch, vB.pitch, poseS), -0.22, 0.34);
-          const fitA = (secA.textStage || secA.buttonStage || (secA.equiposStage && equiposFit)) ? 1.0 : getViewportFitScale(isDesktop);
-          const fitB = (secB.textStage || secB.buttonStage || (secB.equiposStage && equiposFit)) ? 1.0 : getViewportFitScale(isDesktop);
+          const fitA = (secA.textStage || secA.buttonStage || (secA.equiposStage && equiposFit) || (!isDesktop && secA.photoSlug && !secA.equiposStage && mobPhotoFit)) ? 1.0 : getViewportFitScale(isDesktop);
+          const fitB = (secB.textStage || secB.buttonStage || (secB.equiposStage && equiposFit) || (!isDesktop && secB.photoSlug && !secB.equiposStage && mobPhotoFit)) ? 1.0 : getViewportFitScale(isDesktop);
           const targetScale = THREE.MathUtils.lerp(vA.scale * fitA, vB.scale * fitB, poseS);
           heroGroup.scale.setScalar(THREE.MathUtils.lerp(heroGroup.scale.x, targetScale, posAlpha));
 
