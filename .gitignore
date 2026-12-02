@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+.playwright-mcp/
+backups/
+output/
+docs/
+reference/
+power_3d (2) (3).html

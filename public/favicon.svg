@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff7a2b"/>
+      <stop offset="52%" stop-color="#ff5700"/>
+      <stop offset="100%" stop-color="#e34700"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#09090a"/>
+  <g fill="url(#pg)" transform="translate(5.5 7.5) scale(1.44)">
+    <polygon points="2.00,5.20 11.50,5.55 13.36,11.12 4.61,10.59" />
+    <polygon points="13.75,5.63 23.25,5.97 24.18,11.78 15.43,11.25" />
+    <polygon points="25.50,6.05 35.00,6.40 35.00,12.44 26.25,11.90" />
+    <polygon points="5.49,12.41 13.99,13.00 15.85,18.58 8.11,17.79" />
+    <polygon points="16.00,13.15 24.50,13.74 25.43,19.55 17.68,18.76" />
+    <polygon points="26.50,13.88 35.00,14.48 35.00,20.52 27.25,19.73" />
+    <polygon points="8.99,19.61 16.48,20.46 18.34,26.04 11.60,25.00" />
+    <polygon points="18.25,20.66 25.74,21.51 26.67,27.32 19.93,26.28" />
+    <polygon points="27.51,21.71 35.00,22.56 35.00,28.60 28.26,27.56" />
+  </g>
+</svg>
