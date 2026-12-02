@@ -490,12 +490,16 @@
       kiosk_network:      'Red de terminales Omega',
       timeline_totem:     'Trayectoria de 26 años',
       blueprint_board:    'Especificación técnica',
-      modular_config:     'Chasis y periféricos modulares'
+      modular_config:     'Chasis y periféricos modulares',
+      order_pay_card:     'Tarjeta Contactless Order & Pay',
+      kiosk_uptime:       'Kiosco con respaldo técnico 24/7'
     };
 
     const MODEL_VIEW = {
       power_engine:       { yaw: -0.34, pitch: 0.14, scale: 1.05 },
       emv_card:           { yaw: -0.32, pitch: 0.14, scale: 1.08 },
+      order_pay_card:     { yaw: -0.28, pitch: 0.14, scale: 1.06 },
+      kiosk_uptime:       { yaw:  0.34, pitch: 0.08, scale: 1.00 },
       server_rack:        { yaw: -0.40, pitch: 0.08, scale: 1.00 },
       pcb_motherboard:    { yaw:  0.26, pitch: 0.34, scale: 1.04 },
       barcode_scanner:    { yaw: -0.44, pitch: 0.10, scale: 1.04 },
@@ -1058,6 +1062,148 @@
             }
           }
           b.addRoundedFrame(-0.28, -0.08, -D * 0.54, 1.85, 0.28, 0.03, 0.04, 1, null);
+          data = b.finalize();
+          break;
+        }
+
+        // 0-B2) ORDER & PAY CONTACTLESS BANK CARD + FLOATING 3D NFC SIGNAL ARCS & ORDER TICKET RING
+        case 'order_pay_card': {
+          const b = new CADBuilder(208, 0.028);
+          const W = 3.24, H = 2.04, D = 0.095, R = 0.19;
+          // Angled flagship bank card body shifted slightly down-left so radiating NFC waves & order badge frame cleanly
+          const ox = -0.18, oy = -0.22;
+          b.addRoundedBox(ox, oy, 0, W, H, D, R, 0.046, 0, 1);
+          b.addRoundedFrame(ox, oy, D * 0.52, W - 0.16, H - 0.16, R * 0.85, 0.030, 1, 2);
+
+          // Metallic Gold EMV 8-Pad Smart Chip
+          const cx = ox - 0.96, cy = oy + 0.22, cz = D * 0.56;
+          b.addRoundedFrame(cx, cy, cz, 0.54, 0.42, 0.06, 0.022, 3, 4);
+          for (let i = -8; i <= 8; i++) {
+            const t = i / 8;
+            b.push(cx + t * 0.24, cy, cz + 0.008, 0, 0, 1, 3, 0.004, true);
+            b.push(cx - 0.09, cy + t * 0.18, cz + 0.008, 0, 0, 1, 3, 0.004, true);
+            b.push(cx + 0.09, cy + t * 0.18, cz + 0.008, 0, 0, 1, 3, 0.004, true);
+          }
+
+          // On-card Contactless NFC glyph
+          for (let r = 0; r < 4; r++) {
+            const rad = 0.07 + r * 0.062;
+            for (let s = -6; s <= 6; s++) {
+              const a = (s / 6) * 0.68;
+              b.push(ox - 0.42 + Math.cos(a) * rad, cy + Math.sin(a) * rad, cz + 0.01, 0, 0, 1, 4, 0.004, true);
+            }
+          }
+
+          // Embossed 4x4 card number blocks + subtle bottom-right dual payment circles
+          for (let grp = 0; grp < 4; grp++) {
+            const gx = ox - 1.16 + grp * 0.68;
+            for (let d = 0; d < 4; d++) {
+              b.addRoundedBox(gx + d * 0.125, oy - 0.34, cz, 0.08, 0.145, 0.024, 0.015, 0.030, 4, 4);
+            }
+          }
+          for (let i = 0; i < 40; i++) {
+            const a = (i / 40) * Math.PI * 2;
+            b.push(ox + 0.94 + Math.cos(a) * 0.22, oy - 0.62 + Math.sin(a) * 0.22, cz + 0.01, 0, 0, 1, 3, 0.004, true);
+            b.push(ox + 1.17 + Math.cos(a) * 0.22, oy - 0.62 + Math.sin(a) * 0.22, cz + 0.01, 0, 0, 1, 4, 0.004, true);
+          }
+
+          // Dramatic 3D Floating Contactless NFC Waves radiating outward above top-right of the card
+          for (let w = 0; w < 3; w++) {
+            const rad = 0.56 + w * 0.34;
+            const zOff = 0.16 + w * 0.14;
+            const reg = w === 0 ? 4 : 3;
+            for (let s = 0; s <= 46; s++) {
+              const a = 0.12 + (s / 46) * 1.25;
+              const px = ox + 0.85 + Math.cos(a) * rad;
+              const py = oy + 0.62 + Math.sin(a) * rad;
+              b.push(px, py, zOff, 0, 0, 1, reg, 0.003, true);
+              b.push(px, py + 0.022, zOff + 0.02, 0, 0, 1, reg, 0.005, true);
+            }
+          }
+
+          // Sleek Floating Digital Order Ticket / Approved Check Badge behind top-left
+          const tx = ox - 0.85, ty = oy + 1.18, tz = -0.34;
+          b.addRoundedFrame(tx, ty, tz, 1.16, 0.72, 0.09, 0.024, 2, 2);
+          b.addBezierTube([tx - 0.38, ty + 0.14, tz + 0.02], [tx - 0.14, ty + 0.14, tz + 0.02], [tx + 0.14, ty + 0.14, tz + 0.02], [tx + 0.36, ty + 0.14, tz + 0.02], 0.018, 0.024, 1, true);
+          b.addBezierTube([tx - 0.38, ty - 0.06, tz + 0.02], [tx - 0.20, ty - 0.06, tz + 0.02], [tx + 0.00, ty - 0.06, tz + 0.02], [tx + 0.16, ty - 0.06, tz + 0.02], 0.016, 0.024, 1, true);
+          // Luminous orange approved checkmark inside order badge
+          b.addBezierTube([tx + 0.20, ty - 0.04, tz + 0.03], [tx + 0.26, ty - 0.14, tz + 0.03], [tx + 0.28, ty - 0.14, tz + 0.03], [tx + 0.42, ty + 0.04, tz + 0.03], 0.022, 0.018, 3, true);
+
+          data = b.finalize();
+          break;
+        }
+
+        // 0-B3) KIOSK UPTIME & TECHNICAL CONTINUITY SHIELD (Floor Kiosk + 24/7 Orbiting Telemetry Ring + Live Heartbeat Pulse)
+        case 'kiosk_uptime': {
+          const b = new CADBuilder(209, 0.030);
+          // Sculpted Order & Pay Floor Kiosk Silhouette
+          // Heavy steel base plinth
+          b.addRoundedBox(0, -1.96, 0.06, 1.38, 0.12, 1.02, 0.08, 0.044, 0, 2);
+          // Slim architectural pedestal column
+          b.addRoundedBox(0, -0.78, -0.02, 0.94, 2.20, 0.36, 0.07, 0.046, 1, 2);
+          // Front dark service panel inlay
+          b.addRoundedFrame(0, -1.16, 0.17, 0.62, 1.10, 0.04, 0.032, 0, 2);
+          // Payment EMV tap shelf + thermal receipt slot
+          b.addRoundedBox(0, -0.18, 0.22, 0.84, 0.26, 0.14, 0.03, 0.036, 0, 2);
+          b.addRoundedFrame(0.24, -0.18, 0.30, 0.24, 0.16, 0.02, 0.022, 3, 4);
+          b.addRoundedFrame(-0.22, -0.18, 0.30, 0.26, 0.05, 0.01, 0.022, 4, 4);
+
+          // Upper 22" Angled Order & Pay Display Housing
+          b.addRoundedBox(0, 0.94, 0.06, 1.24, 1.56, 0.18, 0.07, 0.042, 0, 1);
+          b.addRoundedFrame(0, 0.94, 0.16, 1.08, 1.38, 0.04, 0.026, 2, 2);
+
+          // Live Luminous Uptime Heartbeat / ECG Pulse Line Across the Kiosk Screen (100% Online Continuity!)
+          const pulsePts = [
+            [-0.44, 0.96], [-0.26, 0.96], [-0.18, 1.04], [-0.10, 0.82],
+            [ 0.00, 1.36], [ 0.09, 0.64], [ 0.17, 1.08], [ 0.24, 0.96], [ 0.44, 0.96]
+          ];
+          for (let i = 0; i < pulsePts.length - 1; i++) {
+            const [x1, y1] = pulsePts[i];
+            const [x2, y2] = pulsePts[i + 1];
+            for (let s = 0; s <= 18; s++) {
+              const t = s / 18;
+              const px = x1 + (x2 - x1) * t;
+              const py = y1 + (y2 - y1) * t;
+              b.push(px, py, 0.19, 0, 0, 1, 3, 0.003, true);
+              b.push(px, py + 0.02, 0.20, 0, 0, 1, 4, 0.006, true);
+            }
+          }
+          // Live status bar ticks below heartbeat
+          for (let k = 0; k < 4; k++) {
+            const bx = -0.34 + k * 0.22;
+            b.addRoundedBox(bx, 0.48, 0.17, 0.14, 0.06, 0.02, 0.01, 0.024, k < 3 ? 2 : 3, 4);
+          }
+
+          // 360° Protective Continuity Orbit Ring & Shield Arcs Surrounding the Kiosk
+          for (let i = 0; i < 160; i++) {
+            const a = (i / 160) * Math.PI * 2;
+            const r1 = 1.62;
+            // Tilted orbital uptime shield ring
+            const rx = Math.cos(a) * r1;
+            const rz = Math.sin(a) * r1;
+            const ry = -0.15 + Math.sin(a) * 0.52;
+            const reg = (i % 10 < 7) ? 3 : 4;
+            b.push(rx, ry, rz, Math.cos(a), 0.25, Math.sin(a), reg, 0.004, true);
+            b.push(rx * 1.03, ry + 0.03, rz * 1.03, Math.cos(a), 0.25, Math.sin(a), 3, 0.012, true);
+          }
+          // Counter-tilted precision telemetry calibration arc + overhead service beacon
+          for (let i = 0; i < 90; i++) {
+            const a = -0.4 + (i / 90) * Math.PI * 1.35;
+            const r2 = 1.84;
+            const rx = Math.cos(a) * r2;
+            const rz = Math.sin(a) * r2;
+            const ry = 0.28 - Math.sin(a) * 0.62;
+            b.push(rx, ry, rz, Math.cos(a), -0.25, Math.sin(a), 2, 0.008, true);
+          }
+          // Top signal pulse halo (Help Desk TITANIUM live link)
+          for (let ring = 0; ring < 2; ring++) {
+            const rad = 0.24 + ring * 0.20;
+            for (let s = 0; s < 32; s++) {
+              const a = (s / 32) * Math.PI * 2;
+              b.push(Math.cos(a) * rad, 1.92 + ring * 0.14, 0.06 + Math.sin(a) * rad, 0, 1, 0, ring === 0 ? 4 : 3, 0.005, true);
+            }
+          }
+
           data = b.finalize();
           break;
         }
@@ -3072,7 +3218,7 @@
             secondaryLink: { label: 'Ver mapa de cobertura nacional', route: 'servicio-tecnico' }
           },
           {
-            id: 'verticales', label: 'Soluciones', side: 'center', model: 'pos_terminal', dimScene: true,
+            id: 'verticales', label: 'Soluciones', side: 'center', model: 'buttons:sec-verticales', buttonStage: true,
             heading: 'Soluciones por industria, no solo máquinas.',
             accentWord: 'Soluciones',
             lead: 'Cada implementación parte del resultado operativo que necesitás: mayor ticket, menos filas, seguridad biométrica o disponibilidad 24/7.',
@@ -3114,7 +3260,8 @@
         title: 'Order & Pay para Gastronomía y Retail — Calculadora ROI | POWER',
         sections: [
           {
-            id: 's0', label: 'Order & Pay', side: 'right', model: 'photo:omega-1000', photoSlug: 'omega-1000',
+            id: 's0', label: 'Order & Pay', side: 'right', model: 'order_pay_card',
+            heroCommercial: true,
             contextLabel: 'Gastronomía y retail — Solución destacada',
             heading: 'Order & Pay que aumenta tu ticket y elimina filas.',
             accentWord: 'ticket',
@@ -3128,14 +3275,14 @@
             quickQuoteSecondary: { label: 'Cotizar Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay' }
           },
           {
-            id: 'roi', label: 'Calculadora ROI', side: 'center', model: 'pos_terminal', dimScene: true,
+            id: 'roi', label: 'Calculadora ROI', side: 'center', model: 'text:ROI_HEADING', textStage: true,
             heading: 'Calculá el retorno de inversión para tu operación.',
             accentWord: 'retorno',
             lead: 'Ajustá locales, pedidos diarios y ticket promedio para estimar facturación incremental, ahorro operativo y payback orientativo.',
             roiCalculator: true
           },
           {
-            id: 'respaldo', label: 'Continuidad', side: 'left', model: 'diagnostic_meter',
+            id: 'respaldo', label: 'Continuidad', side: 'left', model: 'kiosk_uptime',
             heading: 'Un kiosco parado en hora pico cuesta ventas.',
             accentWord: 'ventas.',
             lead: 'A diferencia de terminales importadas sin soporte local, POWER fabrica, integra y mantiene tu parque con +50 técnicos y stock de repuestos en Argentina.',
@@ -3691,11 +3838,11 @@
       img.src = prod.image;
     }
 
-    function getDomHeadingWorldMetrics(el) {
+    function getDomHeadingWorldMetrics(el, camDist = DEFAULT_CAM_POS.z) {
       const rect = el.getBoundingClientRect();
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
-      const dist = DEFAULT_CAM_POS.z;
+      const dist = camDist;
       const visibleH = 2.0 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
       const visibleW = visibleH * (vw / vh);
       const ndcX = ((rect.left + rect.width * 0.5) / vw) * 2.0 - 1.0;
@@ -3706,6 +3853,30 @@
         worldY: ndcY * (visibleH * 0.5),
         worldW: (rect.width / vw) * visibleW,
         worldH: (rect.height / vh) * visibleH
+      };
+    }
+
+    function getEquiposStageFit(slug, isDesktop) {
+      const stageEl = document.querySelector('#sec-s1 .power-hw-center');
+      if (!stageEl) return null;
+      const rect = stageEl.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 40) return null;
+      const camZ = isDesktop ? DEFAULT_CAM_POS.z - 0.55 : DEFAULT_CAM_POS.z + 0.6;
+      const m = getDomHeadingWorldMetrics(stageEl, camZ);
+      const texEntry = slug ? photoTextureCache.get(slug) : null;
+      const texW = texEntry ? texEntry.worldW : 2.3;
+      const texH = texEntry ? texEntry.worldH : 3.95;
+      // Strict containment inside the 4 CAD corner brackets (inset 6% L/R, 3% T/B) with safe margin for subtle sway
+      const maxW = m.worldW * 0.74;
+      const maxH = m.worldH * 0.76;
+      const fitScale = Math.min(maxW / Math.max(texW, 0.01), maxH / Math.max(texH, 0.01), isDesktop ? 1.02 : 0.68);
+      return {
+        worldX: m.worldX,
+        worldY: m.worldY,
+        worldW: m.worldW,
+        worldH: m.worldH,
+        scale: Math.max(0.24, fitScale),
+        rect
       };
     }
 
@@ -3722,7 +3893,7 @@
       let worldH = 2.4;
 
       if (domEl && domEl.getBoundingClientRect().width > 20) {
-        // Rasterize the EXACT live vector HTML <h2> pixel-for-pixel so particles peel straight off real text
+        // Rasterize ANY live vector HTML <h2> word-by-word pixel-for-pixel (Anton uppercase OR Space Grotesk editorial!)
         const m = getDomHeadingWorldMetrics(domEl);
         cw = Math.max(4, Math.ceil(m.rect.width));
         ch = Math.max(4, Math.ceil(m.rect.height));
@@ -3732,25 +3903,45 @@
         cvs.height = ch;
         ctx.clearRect(0, 0, cw, ch);
 
-        const spans = Array.from(domEl.querySelectorAll('span'));
-        for (const sp of spans) {
-          const r = sp.getBoundingClientRect();
-          const st = getComputedStyle(sp);
-          const txt = sp.textContent.trim().toLocaleUpperCase('es');
+        const walker = document.createTreeWalker(domEl, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        let node;
+        while ((node = walker.nextNode())) {
+          const raw = node.nodeValue || '';
+          const parentEl = node.parentElement || domEl;
+          const st = getComputedStyle(parentEl);
+          const isUpper = st.textTransform === 'uppercase';
+          const isAccentEl = parentEl.classList.contains('power-heading-outline');
+          const strokeW = parseFloat(st.webkitTextStrokeWidth) || 0;
           ctx.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
           if ('letterSpacing' in ctx) ctx.letterSpacing = st.letterSpacing;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'alphabetic';
-          const metrics = ctx.measureText(txt);
-          const x = r.left - m.rect.left;
-          const y = (r.top - m.rect.top) + (r.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) * 0.5;
-          if (sp.classList.contains('power-heading-outline')) {
-            ctx.lineWidth = parseFloat(st.webkitTextStrokeWidth) || 1.8;
-            ctx.strokeStyle = '#ff5700';
-            ctx.strokeText(txt, x, y);
-          } else {
-            ctx.fillStyle = '#eeeff1';
-            ctx.fillText(txt, x, y);
+
+          const tokenRe = /\S+/g;
+          let match;
+          while ((match = tokenRe.exec(raw))) {
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const r = range.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) continue;
+            const txt = isUpper ? match[0].toLocaleUpperCase('es') : match[0];
+            const metrics = ctx.measureText(txt);
+            const ascent = metrics.fontBoundingBoxAscent || metrics.actualBoundingBoxAscent || (r.height * 0.78);
+            const descent = metrics.fontBoundingBoxDescent || metrics.actualBoundingBoxDescent || (r.height * 0.22);
+            const x = r.left - m.rect.left;
+            const y = (r.top - m.rect.top) + (r.height + ascent - descent) * 0.5;
+            if (isAccentEl && strokeW > 0.25) {
+              ctx.lineWidth = strokeW;
+              ctx.strokeStyle = '#ff5700';
+              ctx.strokeText(txt, x, y);
+            } else if (isAccentEl) {
+              ctx.fillStyle = '#ff5700';
+              ctx.fillText(txt, x, y);
+            } else {
+              ctx.fillStyle = '#eeeff1';
+              ctx.fillText(txt, x, y);
+            }
           }
         }
       } else {
@@ -3777,11 +3968,11 @@
 
       const rgba = ctx.getImageData(0, 0, cw, ch).data;
       const pts = [];
-      const step = cw > 520 ? 2 : 1;
+      const step = cw > 560 ? 2 : 1;
       for (let y = 0; y < ch; y += step) {
         for (let x = 0; x < cw; x += step) {
           const idx = (y * cw + x) * 4;
-          if (rgba[idx + 3] < 80) continue;
+          if (rgba[idx + 3] < 72) continue;
           const nx = ((x + 0.5) / cw - 0.5) * worldW;
           const ny = (0.5 - (y + 0.5) / ch) * worldH;
           const isAccent = rgba[idx] > 200 && rgba[idx + 1] < 140 && rgba[idx + 2] < 70;
@@ -3814,7 +4005,7 @@
           norm[i * 3] = 0.0;
           norm[i * 3 + 1] = 0.0;
           norm[i * 3 + 2] = 1.0;
-          // Preserve crisp POWER accent orange for outlined word + brushed silver-white for filled words
+          // Preserve crisp POWER accent orange for outlined/accent word + brushed silver-white for filled words
           if (p.isAccent) {
             col[i * 3] = 1.24;
             col[i * 3 + 1] = 0.44;
@@ -3835,11 +4026,97 @@
       return result;
     }
 
+    function buildButtonsParticleModel(secId) {
+      const key = `buttons:${secId}`;
+      if (modelCache.has(key)) return modelCache.get(key);
+
+      const secEl = document.getElementById(secId);
+      const btns = secEl ? Array.from(secEl.querySelectorAll('.power-vertical-row [data-quick-quote]')).slice(0, 5) : [];
+      const slots = [];
+      for (let k = 0; k < 5; k++) {
+        const btn = btns[k];
+        if (btn && btn.getBoundingClientRect().width > 12) {
+          const m = getDomHeadingWorldMetrics(btn);
+          slots.push({ x: m.worldX, y: m.worldY, w: m.worldW, h: m.worldH });
+        } else {
+          // Safe fallback layout before DOM mount
+          slots.push({ x: 2.25, y: 1.45 - k * 0.72, w: 0.72, h: 0.28 });
+        }
+      }
+
+      const pos = new Float32Array(PARTICLE_COUNT * 3);
+      const norm = new Float32Array(PARTICLE_COUNT * 3);
+      const col = new Float32Array(PARTICLE_COUNT * 3);
+      const reg = new Float32Array(PARTICLE_COUNT);
+      const prio = new Float32Array(PARTICLE_COUNT);
+
+      resetSeed(7391 + secId.length * 53);
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        // Partition cleanly by aMeta.x into 5 exact ~10.4k cohorts matching GLSL `min(4.0, floor(aMeta.x * 5.0))`
+        const slot = Math.min(4, Math.floor(aMeta[i * 4] * 5.0));
+        const b = slots[slot];
+        const hw = b.w * 0.5;
+        const hh = b.h * 0.5;
+        const modeR = rand();
+        let px, py, isLabel = false, isEdge = false;
+
+        if (modeR < 0.44) {
+          // Luminous button outline perimeter
+          isEdge = true;
+          const side = Math.floor(rand() * 4);
+          const u = rand() * 2.0 - 1.0;
+          if (side === 0) { px = b.x + u * hw; py = b.y + hh; }
+          else if (side === 1) { px = b.x + u * hw; py = b.y - hh; }
+          else if (side === 2) { px = b.x - hw; py = b.y + u * hh; }
+          else { px = b.x + hw; py = b.y + u * hh; }
+          px += (rand() - 0.5) * 0.016;
+          py += (rand() - 0.5) * 0.016;
+        } else if (modeR < 0.80) {
+          // Solid orange button surface fill
+          px = b.x + (rand() * 2.0 - 1.0) * hw * 0.96;
+          py = b.y + (rand() * 2.0 - 1.0) * hh * 0.92;
+        } else {
+          // Bright crisp white "Cotizar" inner text core
+          isLabel = true;
+          px = b.x + (rand() * 2.0 - 1.0) * hw * 0.58;
+          py = b.y + (rand() * 2.0 - 1.0) * hh * 0.26;
+        }
+
+        pos[i * 3] = px;
+        pos[i * 3 + 1] = py;
+        pos[i * 3 + 2] = (rand() - 0.5) * 0.025;
+        norm[i * 3] = 0.0;
+        norm[i * 3 + 1] = 0.0;
+        norm[i * 3 + 2] = 1.0;
+
+        if (isLabel) {
+          col[i * 3] = 1.18;
+          col[i * 3 + 1] = 1.16;
+          col[i * 3 + 2] = 1.14;
+        } else if (isEdge) {
+          col[i * 3] = 1.38;
+          col[i * 3 + 1] = 0.52;
+          col[i * 3 + 2] = 0.08;
+        } else {
+          col[i * 3] = 1.12;
+          col[i * 3 + 1] = 0.36;
+          col[i * 3 + 2] = 0.04;
+        }
+        reg[i] = isLabel ? 4 : 3;
+        prio[i] = (i % 100) / 100;
+      }
+
+      const result = { pos, norm, reg, prio, col, isPhoto: true, isButtons: true, restCenters: slots };
+      modelCache.set(key, result);
+      return result;
+    }
+
     function invalidateTextParticleModels() {
       for (const k of Array.from(modelCache.keys())) {
-        if (k.startsWith('text:')) modelCache.delete(k);
+        if (k.startsWith('text:') || k.startsWith('buttons:')) modelCache.delete(k);
       }
-      if ((loadedModelA && loadedModelA.startsWith('text:')) || (loadedModelB && loadedModelB.startsWith('text:'))) {
+      if ((loadedModelA && (loadedModelA.startsWith('text:') || loadedModelA.startsWith('buttons:')))
+        || (loadedModelB && (loadedModelB.startsWith('text:') || loadedModelB.startsWith('buttons:')))) {
         const a = loadedModelA, b = loadedModelB;
         loadedModelA = null;
         loadedModelB = null;
@@ -3854,6 +4131,9 @@
     function resolveModelData(id) {
       if (id && id.startsWith('text:')) {
         return buildTextParticleModel(id.slice(5));
+      }
+      if (id && id.startsWith('buttons:')) {
+        return buildButtonsParticleModel(id.slice(8));
       }
       if (id && id.startsWith('photo:')) {
         const slug = id.slice(6);
@@ -3915,7 +4195,14 @@
       uTempoStyle: { value: 0.0 },
       uFlightStrength: { value: 1.0 },
       uFlightDir: { value: 1.0 },
-      uScatterScale: { value: 1.0 }
+      uScatterScale: { value: 1.0 },
+      uBtnStage: { value: 0.0 },
+      uBtnDyA: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uBtnDy4: { value: 0.0 },
+      uBtnWaitA: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uBtnWait4: { value: 0.0 },
+      uBtnAlphaA: { value: new THREE.Vector4(1, 1, 1, 1) },
+      uBtnAlpha4: { value: 1.0 }
     };
 
     const vertexShader = /* glsl */ `
@@ -3942,6 +4229,13 @@
       uniform float uFlightStrength;
       uniform float uFlightDir;
       uniform float uScatterScale;
+      uniform float uBtnStage;
+      uniform vec4 uBtnDyA;
+      uniform float uBtnDy4;
+      uniform vec4 uBtnWaitA;
+      uniform float uBtnWait4;
+      uniform vec4 uBtnAlphaA;
+      uniform float uBtnAlpha4;
 
       varying vec2 vUv;
       varying float vRegA;
@@ -3962,11 +4256,20 @@
       varying float vFlightFocus;
       varying float vGlint;
       varying float vVisible;
+      varying float vBtnAlpha;
       varying vec3 vWorldPos;
 
       mat2 rot2(float a) {
         float c = cos(a), s = sin(a);
         return mat2(c, -s, s, c);
+      }
+
+      float getSlotVal(float slot, vec4 vA, float v4) {
+        if (slot < 0.5) return vA.x;
+        if (slot < 1.5) return vA.y;
+        if (slot < 2.5) return vA.z;
+        if (slot < 3.5) return vA.w;
+        return v4;
       }
 
       // Smooth 3D trigonometric curl-like field for sweeping cosmic ribbons
@@ -3987,15 +4290,59 @@
         vUseCol = aUseColor;
         vGlint = aMeta.z;
 
+        float btnSlot = min(4.0, floor(aMeta.x * 5.0));
+        float btnSub = fract(aMeta.x * 5.0);
+        float btnDy = getSlotVal(btnSlot, uBtnDyA, uBtnDy4);
+        float btnWait = getSlotVal(btnSlot, uBtnWaitA, uBtnWait4);
+        vBtnAlpha = (uBtnStage > 0.5) ? getSlotVal(btnSlot, uBtnAlphaA, uBtnAlpha4) : 1.0;
+
+        vec3 srcPosA = aPosA;
+        vec3 srcPosB = aPosB;
+
         // Laminar directional echelon waves: every particle departs organically and ALL 52,000 reach exact zero-velocity rest simultaneously at uMorph = 1.0
         float radNorm = clamp(length(aPosA.xy) * 0.28, 0.0, 1.0);
         float heightNorm = clamp((aPosA.y + 2.2) / 4.4, 0.0, 1.0);
         float diagNorm = clamp((aPosA.x * 0.42 + aPosA.y * 0.58 + 2.4) / 4.8, 0.0, 1.0);
         float waveMix = fract(uStageSeed * 0.41);
         float dirWave = mix(mix(heightNorm, radNorm, waveMix), diagNorm, fract(uStageSeed * 0.67));
-        float echelon = floor(aMeta.x * 5.0) * 0.022;
+        float echelon = btnSlot * 0.022;
         float delay = clamp(dirWave * 0.16 + echelon + aMeta.x * 0.09, 0.0, 0.34);
         float tLinear = clamp((uMorph - delay) / max(1.0 - delay, 0.001), 0.0, 1.0);
+        float btnScatterMod = 1.0;
+
+        if (uBtnStage > 0.5 && uBtnStage < 1.5) {
+          // Entering buttonStage: diagnostic_meter explodes into 5 staggered streams locking one-by-one onto Cotizar buttons 0..4!
+          srcPosB = aPosB + vec3(0.0, btnDy, 0.0);
+          float startS = btnSlot * 0.095 + btnSub * 0.024;
+          float endS = 0.56 + btnSlot * 0.10;
+          tLinear = clamp((uMorph - startS) / max(endS - startS, 0.001), 0.0, 1.0);
+          btnScatterMod = 0.62;
+        } else if (uBtnStage > 1.5) {
+          // On / leaving buttonStage: scrolled-off buttons dissolve into a soft organic nebula waiting behind text, then ALL surge into photo:omega-1000!
+          vec3 btnLive = aPosA + vec3(0.0, btnDy, 0.0);
+          float h1 = fract(sin(aMeta.x * 127.1 + aMeta.z * 311.7 + aMeta.w * 74.7) * 43758.5453);
+          float h2 = fract(sin(aMeta.x * 269.5 + aMeta.w * 183.3 + aMeta.z * 113.5) * 43758.5453);
+          float h3 = fract(sin(aMeta.x * 419.2 + aMeta.z * 371.9 + aMeta.w * 241.1) * 43758.5453);
+          float cAng = h1 * 6.2831853 + uTime * 0.07 * (h3 > 0.5 ? 1.0 : -1.0);
+          float cRad = pow(h2, 0.62);
+          vec3 waitCloud = vec3(
+            cos(cAng) * cRad * 3.55 + sin(uTime * 0.42 + h2 * 6.28318 + btnSlot) * 0.24,
+            sin(cAng) * cRad * 1.95 + cos(uTime * 0.36 + h1 * 6.28318 - btnSlot) * 0.20,
+            -1.75 - h3 * 1.15
+          );
+          float waitSmooth = btnWait * btnWait * (3.0 - 2.0 * btnWait);
+          float waitArc = sin(waitSmooth * 3.14159265);
+          vec3 waitSwirl = vec3(
+            cos(h1 * 6.28318 + uTime * 0.55) * 0.52,
+            sin(h2 * 6.28318 - uTime * 0.48) * 0.34 - waitSmooth * 0.18,
+            -0.38
+          ) * waitArc;
+          srcPosA = mix(btnLive, waitCloud, waitSmooth) + waitSwirl;
+
+          float leaveDelay = mix(btnSlot * 0.032 + h1 * 0.075, h2 * 0.06, waitSmooth);
+          tLinear = clamp((uMorph - leaveDelay) / max(1.0 - leaveDelay, 0.001), 0.0, 1.0);
+          btnScatterMod = 0.78;
+        }
 
         // Pure C2 quintic smootherstep (zero harsh stutter/jitter, feather-soft velocity=0 crystallization!)
         float tSmooth = tLinear * tLinear * tLinear * (tLinear * (tLinear * 6.0 - 15.0) + 10.0);
@@ -4012,16 +4359,17 @@
         float dissolve = sinT * sinT * (1.22 - 0.22 * sinT);
         vDissolve = dissolve;
 
-        vec3 center = mix(aPosA, aPosB, tSmooth);
+        vec3 center = mix(srcPosA, srcPosB, tSmooth);
         vec3 norm = normalize(mix(aNormA, aNormB, tSmooth) + vec3(0.0001));
 
         // Sweeping laminar tangential spiral + wide graceful 3D curl currents across the cosmos
         float energy = aMeta.w;
         float photoAny = max(aUseColor.x, aUseColor.y);
         float flight = uFlightStrength * smoothstep(0.0, 0.26, uMorph) * (1.0 - smoothstep(0.72, 1.0, uMorph));
+        float effScatter = uScatterScale * btnScatterMod;
         float areaScale = (1.14 + 0.24 * sin(uStageSeed * 2.1)) * mix(1.0, 0.84, photoAny * 0.55);
 
-        float swirl = dissolve * (1.75 * energy + (heightNorm - 0.5) * 1.65) * aMeta.y * uFlightDir * mix(0.18, 1.0, uScatterScale);
+        float swirl = dissolve * (1.75 * energy + (heightNorm - 0.5) * 1.65) * aMeta.y * uFlightDir * mix(0.18, 1.0, effScatter);
         center.xz = rot2(swirl * 0.78) * center.xz;
 
         vec3 curl = curlField(center * 0.46 + vec3(aMeta.x * 4.4 + uStageSeed * 1.7), uTime * 0.26 + uMorph * 1.85);
@@ -4032,10 +4380,10 @@
         ));
 
         vec3 scatterOffset = (curl * (dissolve * (2.25 + 1.35 * energy) * areaScale)
-                            + spreadDir * (dissolve * (1.80 + 1.35 * energy) * areaScale)) * uScatterScale;
-        scatterOffset.x *= 1.0 + dissolve * 0.42 * areaScale * uScatterScale;
-        scatterOffset.y *= 1.0 + dissolve * 0.26 * areaScale * uScatterScale;
-        scatterOffset.z += (aMeta.x - 0.5) * dissolve * 3.35 * uScatterScale;
+                            + spreadDir * (dissolve * (1.80 + 1.35 * energy) * areaScale)) * effScatter;
+        scatterOffset.x *= 1.0 + dissolve * 0.42 * areaScale * effScatter;
+        scatterOffset.y *= 1.0 + dissolve * 0.26 * areaScale * effScatter;
+        scatterOffset.z += (aMeta.x - 0.5) * dissolve * 3.35 * effScatter;
 
         if (flight > 0.001) {
           float gather = smoothstep(0.45, 0.96, tSmooth);
@@ -4147,6 +4495,7 @@
       varying float vFlightFocus;
       varying float vGlint;
       varying float vVisible;
+      varying float vBtnAlpha;
       varying vec3 vWorldPos;
 
       float sdEquilateralTriangle(vec2 p, float r) {
@@ -4201,7 +4550,7 @@
       }
 
       void main() {
-        if (vVisible < 0.02 || uOpacityScale < 0.01) discard;
+        if (vVisible < 0.02 || uOpacityScale < 0.01 || vBtnAlpha < 0.01) discard;
 
         vec2 p = (vUv - 0.5) * 2.0;
         p.y *= vFlip;
@@ -4270,7 +4619,7 @@
         float alpha = shapeAlpha * vVisible * mix(0.16, 0.98, frontMask);
         alpha = clamp(alpha + vFresnel * 0.18 * shapeAlpha + isBeacon * 0.26 * shapeAlpha, 0.0, 1.0);
         float calmSwapAtten = mix(1.0 - vDissolve * 0.42, 1.0, uScatterScale);
-        alpha *= (1.0 - vDissolve * mix(0.08, 0.34, isPhotoActive) - max(vFlightFocus, 0.0) * 0.14) * calmSwapAtten * uOpacityScale;
+        alpha *= (1.0 - vDissolve * mix(0.08, 0.34, isPhotoActive) - max(vFlightFocus, 0.0) * 0.14) * calmSwapAtten * uOpacityScale * vBtnAlpha;
         float finalCoreBoost = mix(1.0 + (coreBoost - 1.0) * mix(0.28, 1.0, uScatterScale), coreBoost, 1.0 - isPhotoActive);
 
         gl_FragColor = vec4(col * finalCoreBoost * (0.76 + 0.24 * depthShade + vFresnel * 0.20), alpha);
@@ -4722,7 +5071,7 @@
 
           <div class="power-hw-arena">
             <div class="power-hw-info power-swap-block space-y-3 lg:space-y-4 mobile-readability-scrim">
-              <div id="eq-stage-cat" class="text-xs font-semibold text-[#ffad79]">${prod.category}${isFlagship ? '<span class="power-tier-tag">Destacado</span>' : ''}</div>
+              <div id="eq-stage-cat" class="text-xs font-semibold text-[#ffad79]">${prod.category}${isFlagship ? ' <span class="power-tier-tag">Destacado</span>' : ''}</div>
               <h2 id="eq-stage-title" class="power-heading power-heading--section text-[#eeeff1]">${prod.title}</h2>
               <p id="eq-stage-thesis" class="text-sm sm:text-base text-[#eeeff1] font-medium leading-snug">${prod.thesis}</p>
               <p id="eq-stage-desc" class="power-hw-desc text-sm text-[#a7a7ad] leading-relaxed">${prod.summary}</p>
@@ -4743,6 +5092,8 @@
             </div>
 
             <div class="power-hw-center" data-swipe-stage="equipos">
+              <span class="power-hw-frame-tr" aria-hidden="true"></span>
+              <span class="power-hw-frame-bl" aria-hidden="true"></span>
               <button type="button" data-eq-step="-1" class="power-stage-nav power-stage-nav--prev lg:hidden" aria-label="Modelo anterior">${CHEV_LEFT_ICON}</button>
               <button type="button" data-eq-step="1" class="power-stage-nav power-stage-nav--next lg:hidden" aria-label="Siguiente modelo">${CHEV_RIGHT_ICON}</button>
             </div>
@@ -4888,41 +5239,152 @@
       `;
     }
 
+    function projectArgentinaSVG(lon, lat) {
+      // Equirectangular projection corrected at 38°S (cos(38°) = 0.788) -> exact true proportions of Argentina
+      const x = 22 + (lon - (-74.2)) * 9.65;
+      const y = 16 + ((-21.4) - lat) * 12.25;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }
+
+    function polyToSvgPath(coords) {
+      return `M ${coords.map(([lon, lat]) => projectArgentinaSVG(lon, lat)).join(' L ')} Z`;
+    }
+
+    const ARG_REGIONS_GEO = {
+      noa: [
+        [-67.2, -22.0], [-65.2, -21.8], [-62.6, -22.2], [-62.2, -24.2], [-61.7, -25.8],
+        [-61.8, -28.0], [-62.1, -29.8], [-64.8, -29.9], [-66.0, -31.8], [-67.5, -31.7],
+        [-68.6, -29.5], [-69.4, -27.8], [-68.5, -24.5], [-67.2, -22.8]
+      ],
+      nea: [
+        [-62.6, -22.2], [-60.3, -23.7], [-57.6, -25.3], [-56.0, -27.3], [-54.5, -25.6],
+        [-53.6, -26.2], [-54.8, -27.8], [-56.6, -29.3], [-57.8, -30.5], [-59.5, -30.4],
+        [-59.6, -28.0], [-61.8, -28.0], [-61.7, -25.8], [-62.2, -24.2]
+      ],
+      cuyo: [
+        [-69.4, -27.8], [-68.6, -29.5], [-67.5, -31.7], [-66.0, -31.8], [-65.0, -32.4],
+        [-65.1, -36.0], [-66.8, -36.0], [-68.3, -36.6], [-70.2, -36.6], [-70.5, -35.0],
+        [-70.0, -32.8], [-70.2, -30.5], [-69.8, -29.0]
+      ],
+      centro: [
+        [-64.8, -29.9], [-62.1, -29.8], [-61.8, -28.0], [-59.6, -28.0], [-59.5, -30.4],
+        [-57.8, -30.5], [-58.1, -33.2], [-58.5, -34.0], [-60.2, -33.4], [-61.8, -34.4],
+        [-63.4, -35.0], [-65.1, -35.0], [-65.0, -32.4], [-66.0, -31.8]
+      ],
+      amba: [
+        [-68.3, -36.6], [-66.8, -36.0], [-65.1, -36.0], [-65.1, -35.0], [-63.4, -35.0],
+        [-61.8, -34.4], [-60.2, -33.4], [-58.5, -34.0], [-58.3, -34.6], [-57.2, -35.4],
+        [-56.7, -36.3], [-56.9, -37.2], [-57.5, -38.1], [-59.2, -38.6], [-61.3, -39.0],
+        [-62.3, -39.1], [-62.1, -40.2], [-62.8, -41.0], [-64.0, -40.8], [-65.1, -39.5],
+        [-66.4, -38.7], [-68.2, -37.8]
+      ],
+      patagoniaMain: [
+        [-70.2, -36.6], [-68.3, -36.6], [-68.2, -37.8], [-66.4, -38.7], [-65.1, -39.5],
+        [-64.0, -40.8], [-65.1, -41.4], [-64.6, -42.1], [-63.6, -42.4], [-64.1, -42.9],
+        [-65.1, -43.3], [-65.6, -44.6], [-67.5, -45.8], [-67.2, -46.8], [-65.8, -47.2],
+        [-66.3, -48.3], [-67.7, -49.4], [-68.5, -50.6], [-69.1, -51.7], [-68.4, -52.4],
+        [-70.2, -52.1], [-72.3, -51.6], [-73.3, -49.2], [-72.7, -47.2], [-71.8, -45.5],
+        [-71.8, -43.2], [-71.8, -41.0], [-71.3, -39.2], [-71.0, -37.5]
+      ],
+      tierraDelFuego: [
+        [-68.6, -52.6], [-67.4, -53.3], [-65.2, -54.7], [-66.8, -55.0], [-68.6, -54.9]
+      ],
+      malvinasW: [
+        [-61.3, -51.4], [-59.6, -51.3], [-59.4, -52.1], [-60.9, -52.2]
+      ],
+      malvinasE: [
+        [-59.2, -51.3], [-57.8, -51.6], [-58.2, -52.3], [-59.3, -52.1]
+      ]
+    };
+
+    const ARG_MAP_HUBS = [
+      { region: 'amba', label: 'Buenos Aires', lon: -58.38, lat: -34.60, major: true, dx: 8, dy: -4 },
+      { region: 'centro', label: 'Córdoba', lon: -64.18, lat: -31.42, major: true, dx: 7, dy: 3 },
+      { region: 'centro', label: 'Rosario', lon: -60.65, lat: -32.95, major: false, dx: 7, dy: -2 },
+      { region: 'cuyo', label: 'Mendoza', lon: -68.85, lat: -32.89, major: true, dx: -44, dy: 3 },
+      { region: 'noa', label: 'Tucumán', lon: -65.22, lat: -26.81, major: true, dx: 7, dy: 3 },
+      { region: 'noa', label: 'Salta', lon: -65.41, lat: -24.78, major: false, dx: 7, dy: -2 },
+      { region: 'nea', label: 'Corrientes', lon: -58.83, lat: -27.47, major: true, dx: 7, dy: 3 },
+      { region: 'patagonia', label: 'Neuquén', lon: -68.06, lat: -38.95, major: false, dx: 7, dy: 3 },
+      { region: 'patagonia', label: 'Bariloche', lon: -71.31, lat: -41.13, major: true, dx: 7, dy: 3 },
+      { region: 'patagonia', label: 'Comodoro', lon: -67.50, lat: -45.86, major: false, dx: 7, dy: 3 },
+      { region: 'patagonia', label: 'Ushuaia', lon: -68.30, lat: -54.80, major: true, dx: 8, dy: 3 }
+    ];
+
     function renderArgentinaCoverageMapHTML() {
       const first = ARG_COVERAGE_REGIONS[0];
+      const baPt = projectArgentinaSVG(-58.38, -34.60).split(',').map(Number);
+      const graticuleLats = [-25, -35, -45, -55];
+      const graticuleLons = [-70, -64, -58];
+
+      const arcLinesHTML = ARG_MAP_HUBS.filter((h) => h.region !== 'amba').map((h) => {
+        const [tx, ty] = projectArgentinaSVG(h.lon, h.lat).split(',').map(Number);
+        const mx = (baPt[0] + tx) * 0.5 + (tx < baPt[0] ? 16 : -14);
+        const my = (baPt[1] + ty) * 0.5 - 10;
+        return `<path class="power-arg-arc" data-arg-region="${h.region}" d="M ${baPt[0].toFixed(1)},${baPt[1].toFixed(1)} Q ${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}" />`;
+      }).join('');
+
+      const hubsHTML = ARG_MAP_HUBS.map((h) => {
+        const [cx, cy] = projectArgentinaSVG(h.lon, h.lat).split(',').map(Number);
+        const isInit = h.region === 'amba';
+        return `
+          <g class="power-arg-hub ${isInit ? 'active' : ''}" data-arg-region="${h.region}" data-active="${isInit ? 'true' : 'false'}">
+            ${h.major ? `<circle class="power-arg-halo" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isInit ? '9.5' : '7'}" />` : ''}
+            <circle class="power-arg-pin ${isInit ? 'active' : ''}" data-arg-region="${h.region}" data-active="${isInit ? 'true' : 'false'}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${h.region === 'amba' ? '4.2' : (h.major ? '3.1' : '2.3')}" />
+            ${h.major ? `<text class="power-arg-city-lbl" x="${(cx + h.dx).toFixed(1)}" y="${(cy + h.dy).toFixed(1)}">${h.label}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
       return `
         <div class="power-arg-map-wrap" data-arg-map>
           <div class="power-arg-svg-box">
-            <svg class="power-arg-svg" viewBox="0 0 220 390" fill="none" role="img" aria-label="Mapa interactivo de cobertura técnica nacional de POWER en Argentina">
-              <!-- NOA (Jujuy, Salta, Tucumán, Catamarca, Sgo del Estero) -->
-              <path class="power-arg-region" data-arg-region="noa" tabindex="0" role="button" aria-label="Noroeste (NOA)" d="M74,16 L112,24 L118,62 L114,92 L76,94 L68,66 L66,34 Z" />
-              <!-- NEA (Formosa, Chaco, Corrientes, Misiones) -->
-              <path class="power-arg-region" data-arg-region="nea" tabindex="0" role="button" aria-label="Noreste (NEA)" d="M112,24 L148,36 L176,58 L166,78 L146,104 L114,92 L118,62 Z" />
-              <!-- Cuyo (San Juan, Mendoza, San Luis) -->
-              <path class="power-arg-region" data-arg-region="cuyo" tabindex="0" role="button" aria-label="Región Cuyo" d="M68,94 L98,94 L100,152 L72,172 L60,136 Z" />
-              <!-- Centro (Córdoba, Santa Fe, Entre Ríos) -->
-              <path class="power-arg-region" data-arg-region="centro" tabindex="0" role="button" aria-label="Región Centro" d="M98,94 L146,104 L148,144 L118,154 L100,152 Z" />
-              <!-- AMBA, CABA y Provincia de Buenos Aires / La Pampa -->
-              <path class="power-arg-region active" data-arg-region="amba" tabindex="0" role="button" aria-label="AMBA y CABA — Casa Central" d="M100,152 L148,144 L164,174 L148,208 L112,212 L84,196 L72,172 Z" />
-              <!-- Patagonia (Neuquén, Río Negro, Chubut, Santa Cruz, Tierra del Fuego) -->
-              <path class="power-arg-region" data-arg-region="patagonia" tabindex="0" role="button" aria-label="Patagonia hasta Ushuaia" d="M72,172 L84,196 L112,212 L126,238 L108,274 L98,322 L84,354 L76,352 L66,282 L60,224 Z" />
-              <path class="power-arg-region" data-arg-region="patagonia" tabindex="0" role="button" aria-label="Tierra del Fuego y Ushuaia" d="M84,362 L106,368 L98,382 L82,378 Z" />
+            <svg class="power-arg-svg" viewBox="0 0 280 468" fill="none" role="img" aria-label="Mapa cartográfico interactivo de cobertura técnica nacional de POWER en Argentina">
+              <defs>
+                <radialGradient id="power-arg-glow" cx="50%" cy="40%" r="55%">
+                  <stop offset="0%" stop-color="rgba(255, 87, 0, 0.14)" />
+                  <stop offset="100%" stop-color="rgba(255, 87, 0, 0)" />
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="280" height="468" fill="url(#power-arg-glow)" opacity="0.65" />
 
-              <!-- Key Operational Hubs -->
-              <circle class="power-arg-pin" data-arg-region="noa" cx="92" cy="54" r="4" />
-              <circle class="power-arg-pin" data-arg-region="nea" cx="144" cy="74" r="4" />
-              <circle class="power-arg-pin" data-arg-region="cuyo" cx="76" cy="134" r="4" />
-              <circle class="power-arg-pin" data-arg-region="centro" cx="118" cy="124" r="4.5" />
-              <circle class="power-arg-pin active" data-arg-region="amba" cx="142" cy="166" r="5.5" />
-              <circle class="power-arg-pin" data-arg-region="patagonia" cx="84" cy="236" r="4" />
-              <circle class="power-arg-pin" data-arg-region="patagonia" cx="93" cy="372" r="3.8" />
+              <!-- Subtle Cartographic Graticule (Lat / Lon hairlines) -->
+              <g class="power-arg-grid">
+                ${graticuleLats.map((lat) => {
+                  const y = Number(projectArgentinaSVG(-74, lat).split(',')[1]).toFixed(1);
+                  return `<line x1="12" y1="${y}" x2="268" y2="${y}" /><text x="242" y="${(Number(y) - 3).toFixed(1)}">${Math.abs(lat)}°S</text>`;
+                }).join('')}
+                ${graticuleLons.map((lon) => {
+                  const x = Number(projectArgentinaSVG(lon, -22).split(',')[0]).toFixed(1);
+                  return `<line x1="${x}" y1="10" x2="${x}" y2="454" />`;
+                }).join('')}
+              </g>
+
+              <!-- Geographically Accurate Argentine Regions -->
+              <g class="power-arg-territories">
+                <path class="power-arg-region" data-arg-region="noa" data-active="false" tabindex="0" role="button" aria-label="Noroeste (NOA)" d="${polyToSvgPath(ARG_REGIONS_GEO.noa)}" />
+                <path class="power-arg-region" data-arg-region="nea" data-active="false" tabindex="0" role="button" aria-label="Noreste (NEA)" d="${polyToSvgPath(ARG_REGIONS_GEO.nea)}" />
+                <path class="power-arg-region" data-arg-region="cuyo" data-active="false" tabindex="0" role="button" aria-label="Región Cuyo" d="${polyToSvgPath(ARG_REGIONS_GEO.cuyo)}" />
+                <path class="power-arg-region" data-arg-region="centro" data-active="false" tabindex="0" role="button" aria-label="Región Centro" d="${polyToSvgPath(ARG_REGIONS_GEO.centro)}" />
+                <path class="power-arg-region active" data-arg-region="amba" data-active="true" tabindex="0" role="button" aria-label="AMBA y CABA — Casa Central" d="${polyToSvgPath(ARG_REGIONS_GEO.amba)}" />
+                <path class="power-arg-region" data-arg-region="patagonia" data-active="false" tabindex="0" role="button" aria-label="Patagonia hasta Ushuaia" d="${polyToSvgPath(ARG_REGIONS_GEO.patagoniaMain)}" />
+                <path class="power-arg-region" data-arg-region="patagonia" data-active="false" tabindex="0" role="button" aria-label="Tierra del Fuego y Ushuaia" d="${polyToSvgPath(ARG_REGIONS_GEO.tierraDelFuego)}" />
+                <path class="power-arg-region power-arg-region--island" data-arg-region="patagonia" data-active="false" aria-hidden="true" d="${polyToSvgPath(ARG_REGIONS_GEO.malvinasW)}" />
+                <path class="power-arg-region power-arg-region--island" data-arg-region="patagonia" data-active="false" aria-hidden="true" d="${polyToSvgPath(ARG_REGIONS_GEO.malvinasE)}" />
+              </g>
+
+              <!-- National Telemetry Links From Casa Central Buenos Aires -->
+              <g class="power-arg-arcs">${arcLinesHTML}</g>
+
+              <!-- Operational Hubs & City Labels -->
+              <g>${hubsHTML}</g>
             </svg>
           </div>
 
           <div>
             <div class="power-arg-regions-tabs" role="tablist" aria-label="Regiones de cobertura técnica">
               ${ARG_COVERAGE_REGIONS.map((r, i) => `
-                <button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-arg-region="${r.id}" class="${i === 0 ? 'active' : ''}">
+                <button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-arg-region="${r.id}" data-active="${i === 0 ? 'true' : 'false'}" class="${i === 0 ? 'active' : ''}">
                   ${r.name}
                 </button>
               `).join('')}
@@ -4983,16 +5445,19 @@
       const isRightObj = sec.side === 'right';
 
       const wordCount = String(sec.heading || '').trim().split(/\s+/).filter(Boolean).length;
-      const isLongEditorial = !isHero && !sec.textStage && wordCount >= 6;
+      const isClientsTextStage = Boolean(sec.textStage && (sec.homeLogos || sec.clientRoster));
+      const isLongEditorial = !isHero && !isClientsTextStage && wordCount >= 6;
       const headingTypeClass = isHero
         ? (sec.heroCommercial ? 'power-heading--hero power-heading--hero-commercial' : 'power-heading--hero')
         : (isLongEditorial ? 'power-heading--editorial' : 'power-heading--section');
       const headingMarkup = decorateTypographyHeading(sec.heading, 'power-heading-outline', sec.accentWord || null);
-      const headingTag = sec.textStage
+      const headingTag = isClientsTextStage
         ? `<h2 class="sr-only">${sec.heading}</h2>`
-        : isHero
-          ? `<h1 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h1>`
-          : `<h2 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`;
+        : sec.textStage
+          ? `<h2 id="particle-text-target" class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`
+          : isHero
+            ? `<h1 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h1>`
+            : `<h2 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`;
 
       // Context label ONLY on specific solution / product / landing heroes
       const contextHTML = sec.contextLabel
@@ -5372,7 +5837,7 @@
 
       if (isCenter) {
         const hasHeavyGrid = Boolean(sec.solutionTable || sec.clientWall || sec.editorialGrid || sec.verticalsList || sec.roiCalculator || sec.argentinaCoverageMap || sec.homeLogos);
-        if (sec.textStage) {
+        if (isClientsTextStage) {
           // Real crisp vector DOM <h2> dissolves pixel-for-pixel into 52,000 particles on scroll and reassembles cleanly on arrival
           return `
             <section id="sec-${sec.id}" class="reveal-section power-section--center min-h-[100dvh] flex flex-col justify-center items-center py-24 px-6 sm:px-10">
@@ -6388,7 +6853,7 @@
         const pdfBtn = document.getElementById('eq-stage-pdf-btn');
         const zoomBtn = document.getElementById('eq-stage-zoom-btn');
         const isFlag = FLAGSHIP_PRODUCT_SLUGS.has(prod.slug);
-        if (catEl) catEl.innerHTML = `${prod.category}${isFlag ? '<span class="power-tier-tag">Destacado</span>' : ''}`;
+        if (catEl) catEl.innerHTML = `${prod.category}${isFlag ? ' <span class="power-tier-tag">Destacado</span>' : ''}`;
         if (titleEl) titleEl.textContent = prod.title;
         if (thesisEl) thesisEl.textContent = prod.thesis;
         if (descEl) descEl.textContent = prod.summary;
@@ -6735,8 +7200,8 @@
       if (idx !== activeStageIdx) {
         activeStageIdx = idx;
         stageButtons.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.stage) === activeStageIdx));
-        if (sec.textStage) {
-          setActiveModelLabel('Clientes institucionales');
+        if (sec.textStage || sec.buttonStage) {
+          setActiveModelLabel(sec.label || 'Clientes institucionales');
         } else if (sec.photoSlug) {
           const p = OMEGA_PRODUCTS.find((x) => x.slug === sec.photoSlug);
           setActiveModelLabel(p ? p.title : sec.label);
@@ -6985,7 +7450,7 @@
         if (y >= start && y < end) {
           const span = Math.max(end - start, 1);
           const sec = currentSections[i];
-          const isTallShowcase = Boolean((sec.equiposStage || sec.homePhotoShowcase) && span > vh + 40);
+          const isTallShowcase = Boolean((sec.equiposStage || sec.homePhotoShowcase || sec.buttonStage) && span > vh + 40);
           if (sec.dimScene || isTallShowcase) {
             const exitBand = Math.min(vh * 0.36, span * 0.24);
             const exitStart = end - exitBand;
@@ -7131,16 +7596,23 @@
       return 1.0;
     }
 
+    const btnWaitSmooth = [0.0, 0.0, 0.0, 0.0, 0.0];
+    let lastEquiposFitScale = 1.0;
+
     function getRestYForSec(sec, isDesktop) {
-      if (sec.equiposStage) return isDesktop ? -0.08 : 1.18;
+      if (sec.buttonStage) return 0.0;
+      if (sec.equiposStage) return isDesktop ? 0.0 : 1.18;
       if (sec.side === 'center' && !sec.dimScene) return isDesktop ? 1.36 : 1.35;
       if (!isDesktop && sec.photoSlug) return 1.48;
       return 0.0;
     }
 
     function getRestViewForSec(sec, isDesktop) {
-      if (sec.textStage) return { yaw: 0.0, pitch: 0.0, scale: 1.0 };
-      if (sec.equiposStage) return { yaw: 0.0, pitch: 0.0, scale: isDesktop ? 1.05 : 0.56 };
+      if (sec.textStage || sec.buttonStage) return { yaw: 0.0, pitch: 0.0, scale: 1.0 };
+      if (sec.equiposStage) {
+        const fit = getEquiposStageFit(sec.photoSlug || activeEquiposSlug, isDesktop);
+        return { yaw: 0.0, pitch: 0.0, scale: fit ? fit.scale : (isDesktop ? 0.88 : 0.54) };
+      }
       if (sec.photoSlug) return { yaw: 0.0, pitch: 0.0, scale: isDesktop ? 1.06 : 0.62 };
       const base = MODEL_VIEW[sec.model] || { yaw: -0.24, pitch: 0.08, scale: 1.0 };
       if (sec.side === 'center' && !sec.dimScene) {
@@ -7159,15 +7631,17 @@
       loadMorphPair(sec.model, nextSec.model);
       particleUniforms.uMorph.value = 0.0;
       particleUniforms.uScatterScale.value = 1.0;
-      particleUniforms.uOpacityScale.value = sec.dimScene ? 0.0 : (isDesk ? 1.0 : (sec.textStage || sec.photoSlug ? 0.96 : 0.42));
+      particleUniforms.uBtnStage.value = sec.buttonStage ? 2.0 : 0.0;
+      particleUniforms.uOpacityScale.value = sec.dimScene ? 0.0 : (isDesk ? 1.0 : (sec.textStage || sec.buttonStage || sec.photoSlug ? 0.96 : 0.42));
       if (pulse) particleUniforms.uPulseTime.value = clock.elapsedTime;
+      const eqFit = sec.equiposStage ? getEquiposStageFit(sec.photoSlug || activeEquiposSlug, isDesk) : null;
       heroGroup.position.set(
-        sideToX(sec.side, isDesk),
-        getRestYForSec(sec, isDesk),
+        eqFit ? eqFit.worldX : (sec.buttonStage ? 0.0 : sideToX(sec.side, isDesk)),
+        eqFit ? eqFit.worldY : getRestYForSec(sec, isDesk),
         sec.dimScene ? -1.4 : 0.0
       );
       const v = getRestViewForSec(sec, isDesk);
-      const fit = sec.textStage ? 1.0 : getViewportFitScale(isDesk);
+      const fit = (sec.textStage || sec.buttonStage || eqFit) ? 1.0 : getViewportFitScale(isDesk);
       heroGroup.scale.setScalar(v.scale * fit);
       heroGroup.rotation.set(v.pitch, v.yaw, 0.0);
       const cam = getCameraPreset(sec, idx, isDesk);
@@ -7183,13 +7657,13 @@
 
     function getCameraPreset(sec, stageIdx, isDesktop) {
       const baseZ = DEFAULT_CAM_POS.z;
-      if (sec.textStage) {
-        // Straight-on unskewed framing so 52,000 particles align pixel-for-pixel with the live vector HTML <h2>
+      if (sec.textStage || sec.buttonStage) {
+        // Straight-on unskewed framing so 52,000 particles align pixel-for-pixel with live HTML headings & Cotizar buttons
         return { x: 0.0, y: 0.0, z: baseZ, lookX: 0.0, lookY: 0.0, roll: 0.0 };
       }
       if (sec.equiposStage) {
-        // Monumental dead-center hardware showcase framing
-        return { x: 0.0, y: 0.02, z: isDesktop ? baseZ - 0.55 : baseZ + 0.6, lookX: 0.0, lookY: 0.0, roll: 0.0 };
+        // Dead-level center hardware showcase framing so CAD corner bounds map 1:1 to screen pixels
+        return { x: 0.0, y: 0.0, z: isDesktop ? baseZ - 0.55 : baseZ + 0.6, lookX: 0.0, lookY: 0.0, roll: 0.0 };
       }
       if (!isDesktop) {
         return { x: 0.0, y: 0.45, z: baseZ + 0.9, lookX: 0.0, lookY: -0.25, roll: 0.0 };
@@ -7249,10 +7723,12 @@
           uMorph: Number(particleUniforms.uMorph.value.toFixed(4)),
           uScatterScale: Number(particleUniforms.uScatterScale.value.toFixed(4)),
           uOpacityScale: Number(particleUniforms.uOpacityScale.value.toFixed(4)),
+          uBtnStage: particleUniforms.uBtnStage.value,
           uShape: particleUniforms.uShape.value,
           particleCount: instGeo.instanceCount,
           photoVisible: photoPlane.visible,
           photoOpacity: Number(photoPlaneMat.opacity.toFixed(4)),
+          equiposFitScale: Number(lastEquiposFitScale.toFixed(4)),
           domTextOpacity: Number(lastDomTextVis.toFixed(4)),
           starFlight: Number(lastStarFlight.toFixed(4)),
           flightActive: Boolean(chapterFlight),
@@ -7307,7 +7783,9 @@
         flightRef = chapterFlight;
         chapterFlight.elapsedMs += dtFlight * 1000.0;
         flightProgress = THREE.MathUtils.clamp(chapterFlight.elapsedMs / chapterFlight.durationMs, 0.0, 1.0);
-        const scrollEase = easeInOutCubic(flightProgress);
+        const destFlightSec = currentSections[chapterFlight.toIdx];
+        const scrollPace = destFlightSec?.buttonStage ? 1.48 : (destFlightSec?.textStage ? 1.24 : 1.0);
+        const scrollEase = easeInOutCubic(Math.min(1.0, flightProgress * scrollPace));
         const targetY = Math.round(THREE.MathUtils.lerp(chapterFlight.fromY, chapterFlight.toY, scrollEase));
 
         if (Math.abs(targetY - window.scrollY) >= 1) {
@@ -7421,6 +7899,12 @@
           }
         }
 
+        const isEquiposSwap = Boolean(swapActive && homePhotoSwap && currentSections[homePhotoSwap.sectionIdx]?.equiposStage);
+        const isEquiposActive = Boolean(
+          isEquiposSwap
+          || (secA.equiposStage && localT < 0.04)
+          || (secB.equiposStage && localT > 0.96)
+        );
         let activePhotoSlug = null;
         let photoVisibility = 0.0;
         let routeMorphActive = false;
@@ -7453,10 +7937,10 @@
             photoVisibility = THREE.MathUtils.smoothstep(routeMorphT, 0.74, 0.98);
           }
         } else if (swapActive && homePhotoSwap) {
-          // Calm, tight, low-glare localized particle dissolve for showcase product switches (no eye-blinding burst)
+          // Calm, tight, low-glare localized particle dissolve for showcase product switches (kept strictly inside CAD frame on /#/equipos!)
           loadMorphPair(`photo:${homePhotoSwap.fromSlug}`, `photo:${homePhotoSwap.toSlug}`);
           particleUniforms.uMorph.value = swapMorph;
-          particleUniforms.uScatterScale.value = 0.11;
+          particleUniforms.uScatterScale.value = isEquiposSwap ? 0.052 : 0.11;
           particleUniforms.uFlightStrength.value = 0.0;
           particleUniforms.uStageSeed.value = homePhotoSwap.sectionIdx + 2.7;
           particleUniforms.uTempoStyle.value = 1.45;
@@ -7494,6 +7978,29 @@
           }
         }
 
+        // Measure live CAD frame bounds on /#/equipos so hardware NEVER escapes the 4 drawn corners while section stays active!
+        let equiposFit = null;
+        if (secA.equiposStage || secB.equiposStage || isEquiposSwap) {
+          if (isEquiposSwap && homePhotoSwap) {
+            const fFrom = getEquiposStageFit(homePhotoSwap.fromSlug, isDesktop);
+            const fTo = getEquiposStageFit(homePhotoSwap.toSlug, isDesktop);
+            if (fFrom && fTo) {
+              equiposFit = {
+                worldX: fTo.worldX,
+                worldY: fTo.worldY,
+                worldW: fTo.worldW,
+                worldH: fTo.worldH,
+                scale: THREE.MathUtils.lerp(fFrom.scale, fTo.scale, swapMorph)
+              };
+            } else {
+              equiposFit = fTo || fFrom;
+            }
+          } else {
+            equiposFit = getEquiposStageFit(activePhotoSlug || activeEquiposSlug, isDesktop);
+          }
+          if (equiposFit) lastEquiposFitScale = equiposFit.scale;
+        }
+
         const texEntry = activePhotoSlug ? photoTextureCache.get(activePhotoSlug) : null;
         if (texEntry && photoVisibility > 0.01) {
           if (photoPlaneMat.map !== texEntry.tex) {
@@ -7504,10 +8011,13 @@
           photoPlane.visible = true;
           photoPlaneMat.opacity = photoVisibility * (isDesktop ? 1.0 : 0.94);
 
-          // Ground the hardware physically on the subtle studio floor reflection plinth
+          // Ground the hardware physically on the subtle studio floor reflection plinth (clamped inside CAD bounds on /#/equipos)
           photoStageFloor.visible = true;
           photoStageFloor.position.y = -texEntry.worldH * 0.5 - 0.03;
-          const floorW = Math.max(1.85, texEntry.worldW * 1.38);
+          let floorW = Math.max(1.85, texEntry.worldW * 1.38);
+          if (equiposFit && isEquiposActive) {
+            floorW = Math.min(Math.max(1.55, texEntry.worldW * 1.18), (equiposFit.worldW * 0.78) / Math.max(equiposFit.scale, 0.24));
+          }
           photoStageFloor.scale.set(floorW / 2.65, floorW / 2.65, 1);
           photoStageFloorMat.opacity = photoVisibility * 0.85;
         } else {
@@ -7523,7 +8033,9 @@
         let domTextAnchor = null;
         const nearTextStage = Boolean(secA.textStage || secB.textStage);
         if (domTextEl) {
-          if (secA.textStage && secB.textStage) {
+          if (prefersReducedMotion) {
+            domTextVis = 1.0;
+          } else if (secA.textStage && secB.textStage) {
             domTextVis = 1.0;
           } else if (secA.textStage && localT < 0.24) {
             domTextVis = 1.0 - THREE.MathUtils.smoothstep(localT, 0.01, 0.16);
@@ -7541,15 +8053,100 @@
           }
         }
 
+        // Sequential Cotizar button choreography on Home (#sec-verticales):
+        // diagnostic_meter -> staggered 0..4 Cotizar buttons -> top-exit waiting cloud behind text -> surge into photo:omega-1000!
+        const nearBtnStage = Boolean(!routeMorphActive && !swapActive && (secA.buttonStage || secB.buttonStage));
+        const vertBtns = Array.from(document.querySelectorAll('#sec-verticales .power-vertical-row [data-quick-quote]')).slice(0, 5);
+        if (nearBtnStage && vertBtns.length > 0 && !prefersReducedMotion) {
+          const btnModelKey = secA.buttonStage ? secA.model : secB.model;
+          const btnModelData = modelCache.get(btnModelKey) || resolveModelData(btnModelKey);
+          const restCenters = btnModelData?.restCenters || [];
+          const dyArr = [0, 0, 0, 0, 0];
+          const waitArr = [0, 0, 0, 0, 0];
+          const alphaArr = [1, 1, 1, 1, 1];
+
+          if (secB.buttonStage && !secA.buttonStage) {
+            // Entering #sec-verticales: staggered пум-пум-пум-пум-пум assembly while list is clearly in view!
+            particleUniforms.uBtnStage.value = 1.0;
+            for (let k = 0; k < 5; k++) {
+              const btn = vertBtns[k];
+              btnWaitSmooth[k] = 0.0;
+              if (btn && restCenters[k]) {
+                const m = getDomHeadingWorldMetrics(btn);
+                dyArr[k] = m.worldY - restCenters[k].y;
+              }
+              const endS = 0.56 + k * 0.10;
+              const domVis = THREE.MathUtils.smoothstep(localT, endS - 0.08, endS + 0.025);
+              alphaArr[k] = 1.0 - THREE.MathUtils.smoothstep(domVis, 0.48, 0.99);
+              if (btn) {
+                btn.style.opacity = String(Number(domVis.toFixed(3)));
+                btn.style.transform = domVis < 0.995 ? `scale(${(0.90 + 0.10 * domVis).toFixed(3)})` : '';
+              }
+            }
+          } else {
+            // Settled on #sec-verticales OR leaving toward #sec-equipos (photo:omega-1000)
+            particleUniforms.uBtnStage.value = 2.0;
+            const leaving = localT > 0.004;
+            for (let k = 0; k < 5; k++) {
+              const btn = vertBtns[k];
+              let rawScrollWait = 0.0;
+              if (btn && restCenters[k]) {
+                const m = getDomHeadingWorldMetrics(btn);
+                dyArr[k] = m.worldY - restCenters[k].y;
+                // Dissolve button k as soon as it leaves near the top of the viewport (< 138px -> 44px)
+                rawScrollWait = THREE.MathUtils.clamp((138 - m.rect.top) / 94, 0.0, 1.0);
+              }
+              btnWaitSmooth[k] += (rawScrollWait - btnWaitSmooth[k]) * Math.min(1.0, dtScroll * 14.0);
+              if (Math.abs(rawScrollWait - btnWaitSmooth[k]) < 0.005) btnWaitSmooth[k] = rawScrollWait;
+
+              const peelStart = k * 0.032;
+              const exitPeel = leaving ? THREE.MathUtils.smoothstep(localT, peelStart, peelStart + 0.14) : 0.0;
+              waitArr[k] = Math.max(btnWaitSmooth[k], exitPeel * 0.45);
+
+              const domVis = (1.0 - THREE.MathUtils.smoothstep(btnWaitSmooth[k], 0.06, 0.72)) * (1.0 - exitPeel);
+              const waitAlpha = THREE.MathUtils.lerp(0.0, 0.40, THREE.MathUtils.smoothstep(btnWaitSmooth[k], 0.05, 0.65));
+              const exitAlpha = leaving ? THREE.MathUtils.smoothstep(localT, peelStart, peelStart + 0.12) : 0.0;
+              alphaArr[k] = Math.max(waitAlpha, exitAlpha);
+
+              if (btn) {
+                btn.style.opacity = String(Number(domVis.toFixed(3)));
+                btn.style.transform = domVis < 0.995 ? `translateY(${((1.0 - domVis) * -8).toFixed(1)}px) scale(${(0.94 + 0.06 * domVis).toFixed(3)})` : '';
+              }
+            }
+          }
+
+          particleUniforms.uBtnDyA.value.set(dyArr[0], dyArr[1], dyArr[2], dyArr[3]);
+          particleUniforms.uBtnDy4.value = dyArr[4];
+          particleUniforms.uBtnWaitA.value.set(waitArr[0], waitArr[1], waitArr[2], waitArr[3]);
+          particleUniforms.uBtnWait4.value = waitArr[4];
+          particleUniforms.uBtnAlphaA.value.set(alphaArr[0], alphaArr[1], alphaArr[2], alphaArr[3]);
+          particleUniforms.uBtnAlpha4.value = alphaArr[4];
+        } else {
+          particleUniforms.uBtnStage.value = 0.0;
+          particleUniforms.uBtnDyA.value.set(0, 0, 0, 0);
+          particleUniforms.uBtnDy4.value = 0.0;
+          particleUniforms.uBtnWaitA.value.set(0, 0, 0, 0);
+          particleUniforms.uBtnWait4.value = 0.0;
+          particleUniforms.uBtnAlphaA.value.set(1, 1, 1, 1);
+          particleUniforms.uBtnAlpha4.value = 1.0;
+          for (let k = 0; k < 5; k++) btnWaitSmooth[k] = 0.0;
+          if (vertBtns.length > 0) {
+            for (const btn of vertBtns) {
+              if (btn.style.opacity !== '') btn.style.opacity = '';
+              if (btn.style.transform !== '') btn.style.transform = '';
+            }
+          }
+        }
+
         // Completely hide 3D particles whenever a dimScene gallery, settled photoPlane, OR settled DOM vector text is displayed
-        const dimA = secA.dimScene ? 0.0 : (isDesktop ? 1.0 : (secA.textStage || secA.photoSlug ? 0.96 : 0.42));
-        const dimB = secB.dimScene ? 0.0 : (isDesktop ? 1.0 : (secB.textStage || secB.photoSlug ? 0.96 : 0.42));
+        const dimA = secA.dimScene ? 0.0 : (isDesktop ? 1.0 : (secA.textStage || secA.buttonStage || secA.photoSlug ? 0.92 : 0.42));
+        const dimB = secB.dimScene ? 0.0 : (isDesktop ? 1.0 : (secB.textStage || secB.buttonStage || secB.photoSlug ? 0.92 : 0.42));
         const baseOpacity = inDimTarget ? 0.0 : THREE.MathUtils.lerp(dimA, dimB, s);
         const photoParticleFactor = texEntry ? (1.0 - THREE.MathUtils.smoothstep(photoVisibility, 0.22, 0.92)) : 1.0;
-        const textParticleFactor = nearTextStage ? (1.0 - THREE.MathUtils.smoothstep(domTextVis, 0.16, 0.90)) : 1.0;
+        const textParticleFactor = nearTextStage ? (1.0 - THREE.MathUtils.smoothstep(domTextVis, 0.42, 0.96)) : 1.0;
         const targetOpacity = baseOpacity * photoParticleFactor * textParticleFactor;
 
-        if (flightActive || targetOpacity === 0.0 || (nearTextStage && domTextVis > 0.92)) {
+        if (flightActive || targetOpacity === 0.0 || (nearTextStage && domTextVis > 0.92) || nearBtnStage) {
           particleUniforms.uOpacityScale.value += (targetOpacity - particleUniforms.uOpacityScale.value) * Math.min(1.0, dtScroll * 20.0);
         } else {
           particleUniforms.uOpacityScale.value += (targetOpacity - particleUniforms.uOpacityScale.value) * Math.min(1.0, dtScroll * 10.0);
@@ -7574,32 +8171,47 @@
         // Continuous spatial framing — ZERO settle jump!
         const xForSec = (sec) => {
           if (sec.textStage && domTextAnchor) return domTextAnchor.worldX;
+          if (sec.buttonStage) return 0.0;
+          if (sec.equiposStage && equiposFit) return equiposFit.worldX;
           return sideToX(sec.side, isDesktop);
         };
         const yForSec = (sec) => {
           if (sec.textStage && domTextAnchor) return domTextAnchor.worldY;
+          if (sec.buttonStage) return 0.0;
+          if (sec.equiposStage && equiposFit) return equiposFit.worldY;
           return getRestYForSec(sec, isDesktop);
         };
-        const viewForSec = (sec) => getRestViewForSec(sec, isDesktop);
+        const viewForSec = (sec) => {
+          if (sec.equiposStage && equiposFit) return { yaw: 0.0, pitch: 0.0, scale: equiposFit.scale };
+          return getRestViewForSec(sec, isDesktop);
+        };
 
-        // Continuous photo bob & sway amplitudes (ramped smoothly by photoVisibility — NEVER binary jump!)
-        const lockTextPlane = Boolean((secA.textStage && localT < 0.26) || (secB.textStage && localT > 0.74));
+        // Continuous photo bob & sway amplitudes (tightly bounded inside CAD frame on /#/equipos, straight-on on textStage & buttonStage!)
+        const lockPlane = Boolean(
+          (secA.textStage && localT < 0.26)
+          || (secB.textStage && localT > 0.74)
+          || (secA.buttonStage && localT < 0.28)
+          || (secB.buttonStage && localT > 0.30)
+        );
         const isArgGlobe = Boolean((secA.model === 'argentina_network' && localT < 0.5) || (secB.model === 'argentina_network' && localT >= 0.5));
-        const photoBob = Math.sin(elapsed * 0.72) * 0.036 * photoVisibility * motionScale;
+        const photoBobAmp = isEquiposActive ? 0.012 : 0.036;
+        const photoBob = Math.sin(elapsed * 0.72) * photoBobAmp * photoVisibility * motionScale;
         const baseYawAmp = isArgGlobe ? 0.14 : 0.24;
         const basePitchAmp = isArgGlobe ? 0.030 : 0.052;
-        const yawAmp = lockTextPlane ? 0.0 : THREE.MathUtils.lerp(baseYawAmp, 0.11, photoVisibility);
-        const pitchAmp = lockTextPlane ? 0.0 : THREE.MathUtils.lerp(basePitchAmp, 0.03, photoVisibility);
+        const photoYawMax = isEquiposActive ? 0.055 : 0.11;
+        const photoPitchMax = isEquiposActive ? 0.015 : 0.03;
+        const yawAmp = lockPlane ? 0.0 : THREE.MathUtils.lerp(baseYawAmp, photoYawMax, photoVisibility);
+        const pitchAmp = lockPlane ? 0.0 : THREE.MathUtils.lerp(basePitchAmp, photoPitchMax, photoVisibility);
         const autoYaw = autoRotateEnabled ? Math.sin(elapsed * 0.30) * yawAmp * motionScale : 0.0;
         const autoPitch = autoRotateEnabled ? Math.sin(elapsed * 0.22 + 1.1) * pitchAmp * motionScale : 0.0;
-        const mouseParallax = lockTextPlane ? 0.0 : 1.0;
+        const mouseParallax = lockPlane ? 0.0 : (isEquiposActive ? 0.14 : 1.0);
 
         if (flightActive && flightRef) {
           // DIRECT C2-CONTINUOUS INTERPOLATION startPose -> endPose (guarantees exact 0.0000 settle jump at flightProgress=1.0!)
           const destIdx = flightRef.toIdx;
           const destSec = currentSections[destIdx];
           const destView = viewForSec(destSec);
-          const destFitScale = destSec.textStage ? 1.0 : getViewportFitScale(isDesktop);
+          const destFitScale = (destSec.textStage || destSec.buttonStage || (destSec.equiposStage && equiposFit)) ? 1.0 : getViewportFitScale(isDesktop);
 
           const endX = xForSec(destSec);
           const endY = yForSec(destSec) + photoBob;
@@ -7609,15 +8221,22 @@
           const endRotX = THREE.MathUtils.clamp(destView.pitch + autoPitch, -0.28, 0.38);
 
           const fs = flightS;
-          const smoothArc = Math.sin(fs * Math.PI);
+          // Entering buttonStage/textStage aligns camera & plane straight-on ahead of landing so particles crystallize pixel-exact!
+          const poseFs = destSec.buttonStage
+            ? THREE.MathUtils.smoothstep(fs, 0.0, 0.36)
+            : (destSec.textStage ? THREE.MathUtils.smoothstep(fs, 0.0, 0.72) : fs);
+          const arcDamp = destSec.buttonStage
+            ? (1.0 - THREE.MathUtils.smoothstep(fs, 0.12, 0.36))
+            : (destSec.textStage ? (1.0 - THREE.MathUtils.smoothstep(fs, 0.42, 0.72)) : 1.0);
+          const smoothArc = Math.sin(fs * Math.PI) * arcDamp;
           heroGroup.position.set(
-            THREE.MathUtils.lerp(flightRef.startHeroPos.x, endX, fs),
-            THREE.MathUtils.lerp(flightRef.startHeroPos.y, endY, fs),
-            THREE.MathUtils.lerp(flightRef.startHeroPos.z, endZ, fs) - smoothArc * 0.90
+            THREE.MathUtils.lerp(flightRef.startHeroPos.x, endX, poseFs),
+            THREE.MathUtils.lerp(flightRef.startHeroPos.y, endY, poseFs),
+            THREE.MathUtils.lerp(flightRef.startHeroPos.z, endZ, poseFs) - smoothArc * 0.90
           );
-          heroGroup.scale.setScalar(THREE.MathUtils.lerp(flightRef.startHeroScale, endScale, fs));
-          heroGroup.rotation.y = THREE.MathUtils.lerp(flightRef.startHeroRotY, endRotY, fs);
-          heroGroup.rotation.x = THREE.MathUtils.lerp(flightRef.startHeroRotX, endRotX, fs);
+          heroGroup.scale.setScalar(THREE.MathUtils.lerp(flightRef.startHeroScale, endScale, poseFs));
+          heroGroup.rotation.y = THREE.MathUtils.lerp(flightRef.startHeroRotY, endRotY, poseFs);
+          heroGroup.rotation.x = THREE.MathUtils.lerp(flightRef.startHeroRotX, endRotX, poseFs);
 
           const cEnd = getCameraPreset(destSec, destIdx, isDesktop);
           const bankSign = (flightRef.fromIdx % 2 === 0 ? 1 : -1) * lastFlightDir;
@@ -7631,69 +8250,70 @@
           const endRoll = cEnd.roll * motionScale;
 
           camera.position.set(
-            THREE.MathUtils.lerp(flightRef.startCamPos.x, endCamX, fs) + flightArcX,
-            THREE.MathUtils.lerp(flightRef.startCamPos.y, endCamY, fs) + flightArcY,
-            THREE.MathUtils.lerp(flightRef.startCamPos.z, endCamZ, fs) + dollyOut
+            THREE.MathUtils.lerp(flightRef.startCamPos.x, endCamX, poseFs) + flightArcX,
+            THREE.MathUtils.lerp(flightRef.startCamPos.y, endCamY, poseFs) + flightArcY,
+            THREE.MathUtils.lerp(flightRef.startCamPos.z, endCamZ, poseFs) + dollyOut
           );
           camLookCurrent.set(
-            THREE.MathUtils.lerp(flightRef.startCamLook.x, cEnd.lookX, fs),
-            THREE.MathUtils.lerp(flightRef.startCamLook.y, cEnd.lookY, fs),
+            THREE.MathUtils.lerp(flightRef.startCamLook.x, cEnd.lookX, poseFs),
+            THREE.MathUtils.lerp(flightRef.startCamLook.y, cEnd.lookY, poseFs),
             0.0
           );
           camera.lookAt(camLookCurrent);
-          const flightBank = (lockTextPlane ? 0.0 : bankSign * smoothArc * 0.048) * motionScale;
-          camera.rotation.z = THREE.MathUtils.lerp(flightRef.startCamRoll, endRoll, fs) + flightBank;
+          const flightBank = (lockPlane ? 0.0 : bankSign * smoothArc * 0.048) * motionScale;
+          camera.rotation.z = THREE.MathUtils.lerp(flightRef.startCamRoll, endRoll, poseFs) + flightBank;
         } else {
           // Settled & free-scroll smooth continuous tracking (exact match with flightRef endPose -> zero handoff seam!)
-          const targetX = THREE.MathUtils.lerp(xForSec(secA), xForSec(secB), s);
-          const targetY = THREE.MathUtils.lerp(yForSec(secA), yForSec(secB), s) + photoBob;
-          const targetZ = THREE.MathUtils.lerp(secA.dimScene ? -1.4 : 0.0, secB.dimScene ? -1.4 : 0.0, s) - transitionPeak * 0.85;
+          const poseS = secB.buttonStage ? THREE.MathUtils.smoothstep(s, 0.0, 0.34) : s;
+          const arcDamp = secB.buttonStage ? (1.0 - THREE.MathUtils.smoothstep(s, 0.12, 0.34)) : 1.0;
+          const targetX = THREE.MathUtils.lerp(xForSec(secA), xForSec(secB), poseS);
+          const targetY = THREE.MathUtils.lerp(yForSec(secA), yForSec(secB), poseS) + photoBob;
+          const targetZ = THREE.MathUtils.lerp(secA.dimScene ? -1.4 : 0.0, secB.dimScene ? -1.4 : 0.0, poseS) - transitionPeak * 0.85 * arcDamp;
 
-          const posAlpha = Math.min(1.0, dtScroll * (nearTextStage ? 14.0 : 8.5));
+          const posAlpha = Math.min(1.0, dtScroll * ((nearTextStage || nearBtnStage || isEquiposActive) ? 16.0 : 8.5));
           heroGroup.position.x = THREE.MathUtils.lerp(heroGroup.position.x, targetX, posAlpha);
           heroGroup.position.y = THREE.MathUtils.lerp(heroGroup.position.y, targetY, posAlpha);
           heroGroup.position.z = THREE.MathUtils.lerp(heroGroup.position.z, targetZ, posAlpha);
 
           const vA = viewForSec(secA);
           const vB = viewForSec(secB);
-          const baseYaw = THREE.MathUtils.clamp(THREE.MathUtils.lerp(vA.yaw, vB.yaw, s), -0.48, 0.48);
-          const basePitch = THREE.MathUtils.clamp(THREE.MathUtils.lerp(vA.pitch, vB.pitch, s), -0.22, 0.34);
-          const viewportFitScale = (secA.textStage && localT < 0.25) || (secB.textStage && localT > 0.75)
-            ? 1.0
-            : getViewportFitScale(isDesktop);
-          const targetScale = THREE.MathUtils.lerp(vA.scale, vB.scale, s) * viewportFitScale;
+          const baseYaw = THREE.MathUtils.clamp(THREE.MathUtils.lerp(vA.yaw, vB.yaw, poseS), -0.48, 0.48);
+          const basePitch = THREE.MathUtils.clamp(THREE.MathUtils.lerp(vA.pitch, vB.pitch, poseS), -0.22, 0.34);
+          const fitA = (secA.textStage || secA.buttonStage || (secA.equiposStage && equiposFit)) ? 1.0 : getViewportFitScale(isDesktop);
+          const fitB = (secB.textStage || secB.buttonStage || (secB.equiposStage && equiposFit)) ? 1.0 : getViewportFitScale(isDesktop);
+          const targetScale = THREE.MathUtils.lerp(vA.scale * fitA, vB.scale * fitB, poseS);
           heroGroup.scale.setScalar(THREE.MathUtils.lerp(heroGroup.scale.x, targetScale, posAlpha));
 
           const targetRotY = THREE.MathUtils.clamp(baseYaw + autoYaw, -0.68, 0.68);
           const targetRotX = THREE.MathUtils.clamp(basePitch + autoPitch, -0.28, 0.38);
-          const rotAlpha = Math.min(1.0, dtScroll * (lockTextPlane ? 12.0 : 6.0));
+          const rotAlpha = Math.min(1.0, dtScroll * (lockPlane ? 14.0 : 6.0));
           heroGroup.rotation.y = THREE.MathUtils.lerp(heroGroup.rotation.y, targetRotY, rotAlpha);
           heroGroup.rotation.x = THREE.MathUtils.lerp(heroGroup.rotation.x, targetRotX, rotAlpha);
 
           const cA = getCameraPreset(secA, idxA, isDesktop);
           const cB = getCameraPreset(secB, idxB, isDesktop);
-          const activePeak = swapActive ? Math.sin(swapMorph * Math.PI) : transitionPeak;
+          const activePeak = swapActive ? Math.sin(swapMorph * Math.PI) : transitionPeak * arcDamp;
           const bankSign = (idxA % 2 === 0 ? 1 : -1) * lastFlightDir;
-          const dollyOut = activePeak * (swapActive ? 0.14 : 1.75) * motionScale;
+          const dollyOut = activePeak * (isEquiposSwap ? 0.0 : (swapActive ? 0.14 : 1.75)) * motionScale;
           const flightArcX = (swapActive ? 0.0 : bankSign * activePeak * 0.65) * motionScale;
           const flightArcY = (swapActive ? 0.0 : activePeak * 0.28) * motionScale;
 
           camPosTarget.set(
-            THREE.MathUtils.lerp(cA.x, cB.x, s) + flightArcX + mouseNormX * 0.30 * motionScale * mouseParallax,
-            THREE.MathUtils.lerp(cA.y, cB.y, s) + flightArcY + mouseNormY * 0.20 * motionScale * mouseParallax + Math.sin(elapsed * 0.38) * 0.05 * motionScale * mouseParallax,
-            THREE.MathUtils.lerp(cA.z, cB.z, s) + dollyOut
+            THREE.MathUtils.lerp(cA.x, cB.x, poseS) + flightArcX + mouseNormX * 0.30 * motionScale * mouseParallax,
+            THREE.MathUtils.lerp(cA.y, cB.y, poseS) + flightArcY + mouseNormY * 0.20 * motionScale * mouseParallax + Math.sin(elapsed * 0.38) * 0.05 * motionScale * mouseParallax,
+            THREE.MathUtils.lerp(cA.z, cB.z, poseS) + dollyOut
           );
           camLookTarget.set(
-            THREE.MathUtils.lerp(cA.lookX, cB.lookX, s),
-            THREE.MathUtils.lerp(cA.lookY, cB.lookY, s),
+            THREE.MathUtils.lerp(cA.lookX, cB.lookX, poseS),
+            THREE.MathUtils.lerp(cA.lookY, cB.lookY, poseS),
             0.0
           );
-          const camAlpha = Math.min(1.0, dtScroll * 6.5);
+          const camAlpha = Math.min(1.0, dtScroll * ((nearBtnStage || isEquiposActive) ? 14.0 : 6.5));
           camera.position.lerp(camPosTarget, camAlpha);
           camLookCurrent.lerp(camLookTarget, camAlpha);
           camera.lookAt(camLookCurrent);
-          const flightBank = (swapActive || lockTextPlane ? 0.0 : bankSign * activePeak * 0.045) * motionScale;
-          const targetRoll = (THREE.MathUtils.lerp(cA.roll, cB.roll, s) + flightBank) * motionScale;
+          const flightBank = (swapActive || lockPlane ? 0.0 : bankSign * activePeak * 0.045) * motionScale;
+          const targetRoll = (THREE.MathUtils.lerp(cA.roll, cB.roll, poseS) + flightBank) * motionScale;
           camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetRoll, camAlpha);
         }
       }
