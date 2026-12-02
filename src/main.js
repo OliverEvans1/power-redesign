@@ -6,10 +6,12 @@
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
     // =========================================================================
-    // 1. CORE CAD PARTICLE ENGINE (PRNG, 3D SPATIAL HASH & PROCEDURAL BUILDER)
+    // 1. CORE CAD PARTICLE ENGINE (PRNG, FAST INT SPATIAL HASH & CAD BUILDER)
     // =========================================================================
-    const PARTICLE_COUNT = 52000;
-    const MOBILE_PARTICLE_COUNT = 28000;
+    const IS_COARSE_POINTER = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const IS_MOBILE_BOOT = typeof window !== 'undefined' && (window.innerWidth < 768 || (IS_COARSE_POINTER && window.innerWidth < 960));
+    const PARTICLE_COUNT = IS_MOBILE_BOOT ? 14000 : 52000;
+    const MOBILE_PARTICLE_COUNT = Math.min(PARTICLE_COUNT, 13500);
 
     let _seed = 1337;
     function resetSeed(s = 1337) {
@@ -32,7 +34,8 @@
         this.map = new Map();
       }
       _key(ix, iy, iz) {
-        return `${ix},${iy},${iz}`;
+        // Packed 30-bit SMI integer key (zero string allocations / zero GC stalls during CAD model generation)
+        return (((ix + 512) & 1023) << 20) | (((iy + 512) & 1023) << 10) | ((iz + 512) & 1023);
       }
       tryInsert(x, y, z, minDist) {
         const ix = Math.floor(x * this.inv);
@@ -3621,8 +3624,19 @@
     updateCameraFraming();
     camera.position.copy(DEFAULT_CAM_POS);
 
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
+    let mobilePerfTier = 0; // 0 = normal (soft half-res bloom + 13.5k), 1 = eco (9k + dpr 1.0 + 0.35x bloom), 2 = ultra-eco (direct render, no bloom)
+    let activeMobileParticles = MOBILE_PARTICLE_COUNT;
+    let useComposer = true;
+
+    function getTargetPixelRatio() {
+      const isMob = window.innerWidth < 768 || IS_COARSE_POINTER;
+      if (!isMob) return Math.min(window.devicePixelRatio || 1, 2);
+      const cap = mobilePerfTier >= 1 ? 1.0 : 1.35;
+      return Math.min(window.devicePixelRatio || 1, cap);
+    }
+
+    let pixelRatio = getTargetPixelRatio();
+    const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE_BOOT, powerPreference: 'high-performance', alpha: false });
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -3639,7 +3653,8 @@
     instGeo.attributes.position = baseQuad.attributes.position;
     instGeo.attributes.uv = baseQuad.attributes.uv;
     function updateParticleBudget() {
-      instGeo.instanceCount = window.innerWidth < 768 ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT;
+      const isMob = window.innerWidth < 768 || IS_COARSE_POINTER;
+      instGeo.instanceCount = isMob ? Math.min(PARTICLE_COUNT, activeMobileParticles) : PARTICLE_COUNT;
     }
     updateParticleBudget();
 
@@ -3762,8 +3777,8 @@
         const worldW = worldH * aspect;
         photoTextureCache.set(slug, { tex, worldW, worldH });
 
-        // Sample opaque pixels of the transparent cutout into a dense 52k 3D volumetric particle cloud
-        const maxDim = 280;
+        // Sample opaque pixels of the transparent cutout into a dense volumetric particle cloud (faster resolution on mobile)
+        const maxDim = IS_MOBILE_BOOT ? 160 : 280;
         const cw = aspect >= 1 ? maxDim : Math.max(48, Math.round(maxDim * aspect));
         const ch = aspect >= 1 ? Math.max(48, Math.round(maxDim / aspect)) : maxDim;
         const cvs = document.createElement('canvas');
@@ -3856,8 +3871,30 @@
       };
     }
 
+    // Cached route DOM references & layout stops (eliminates per-frame querySelectorAll & offsetTop layout thrash!)
+    let cachedSectionEls = [];
+    let cachedChapterStops = [];
+    let cachedStopsDirty = true;
+    let cachedTextTargetMap = new Map();
+    let cachedTextTargetList = [];
+    let cachedVertBtns = [];
+    let cachedEquiposStageEl = null;
+
+    function refreshCachedRouteDom() {
+      cachedSectionEls = currentSections.map((s) => document.getElementById(`sec-${s.id}`));
+      cachedTextTargetMap = new Map();
+      cachedTextTargetList = Array.from(document.querySelectorAll('[data-particle-text-target]'));
+      for (const el of cachedTextTargetList) {
+        const key = el.getAttribute('data-particle-text-target');
+        if (key) cachedTextTargetMap.set(key, el);
+      }
+      cachedVertBtns = Array.from(document.querySelectorAll('#sec-verticales .power-vertical-row [data-quick-quote]')).slice(0, 5);
+      cachedEquiposStageEl = document.querySelector('#sec-s1 .power-hw-center');
+      cachedStopsDirty = true;
+    }
+
     function getEquiposStageFit(slug, isDesktop) {
-      const stageEl = document.querySelector('#sec-s1 .power-hw-center');
+      const stageEl = cachedEquiposStageEl || document.querySelector('#sec-s1 .power-hw-center');
       if (!stageEl) return null;
       const rect = stageEl.getBoundingClientRect();
       if (rect.width < 40 || rect.height < 40) return null;
@@ -3883,7 +3920,7 @@
     function getTextTargetEl(secOrId) {
       const id = typeof secOrId === 'string' ? secOrId : (secOrId ? `sec-${secOrId.id}` : '');
       if (!id) return null;
-      return document.querySelector(`[data-particle-text-target="${id}"]`);
+      return cachedTextTargetMap.get(id) || document.querySelector(`[data-particle-text-target="${id}"]`);
     }
 
     function buildTextParticleModel(textSpec) {
@@ -4202,6 +4239,9 @@
       uFlightStrength: { value: 1.0 },
       uFlightDir: { value: 1.0 },
       uScatterScale: { value: 1.0 },
+      uMobileFactor: { value: IS_MOBILE_BOOT ? 1.0 : 0.0 },
+      uMobileSizeBoost: { value: IS_MOBILE_BOOT ? 1.24 : 1.0 },
+      uGlowBoost: { value: 1.0 },
       uBtnStage: { value: 0.0 },
       uBtnDyA: { value: new THREE.Vector4(0, 0, 0, 0) },
       uBtnDy4: { value: 0.0 },
@@ -4235,6 +4275,8 @@
       uniform float uFlightStrength;
       uniform float uFlightDir;
       uniform float uScatterScale;
+      uniform float uMobileFactor;
+      uniform float uMobileSizeBoost;
       uniform float uBtnStage;
       uniform vec4 uBtnDyA;
       uniform float uBtnDy4;
@@ -4443,8 +4485,11 @@
         float billboardMix = max(isStardust, smoothstep(0.06, 0.35, dissolve));
         float photoActive = mix(aUseColor.x, aUseColor.y, tSmooth);
         float photoBoost = mix(1.0, mix(0.92, 1.15, uScatterScale) * (1.0 - dissolve * 0.34), photoActive);
-        float baseCell = mix(0.0225, 0.0290, isStardust);
-        float bokehScale = 1.0 + 0.38 * max(flightFocus, -0.45) + dissolve * mix(0.28, 0.04, photoAny) * uScatterScale;
+        float baseCell = mix(0.0225, 0.0290, isStardust) * uMobileSizeBoost;
+        // Clamp mid-flight bokeh expansion on mobile to drastically cut transparent overdraw while preserving density!
+        float bokehStrength = mix(0.38, 0.16, uMobileFactor);
+        float dissolveExpand = mix(mix(0.28, 0.04, photoAny), mix(0.10, 0.02, photoAny), uMobileFactor);
+        float bokehScale = 1.0 + bokehStrength * max(flightFocus, -0.45) + dissolve * dissolveExpand * uScatterScale;
         float cellSize = baseCell * photoBoost * aMeta.z * uSizeScale * (1.0 + hover * 0.28) * bokehScale * vis;
 
         vec2 q = rot2(dissolve * (aMeta.x * 6.28 + uTime * 1.1 * aMeta.y) * (1.0 - isStardust)) * position.xy;
@@ -4481,6 +4526,7 @@
       uniform float uColorMode;
       uniform float uOpacityScale;
       uniform float uScatterScale;
+      uniform float uGlowBoost;
 
       varying vec2 vUv;
       varying float vRegA;
@@ -4535,6 +4581,9 @@
         else if (reg >= 3.5 && reg < 4.5) colSig = vec3(1.42, 1.48, 1.60);
         else if (reg >= 4.5) colSig = vec3(0.05, 0.06, 0.10);
 
+        // Fast-path default Signature palette: skips 2 unused palette branches (~66% ALU saved, 0% visual diff!)
+        if (mode < 0.01) return colSig;
+
         vec3 colFin = vec3(0.24, 0.28, 0.35) * microGrain * (0.58 + fresnel * 0.52) * shade + rimTint * 0.5;
         if (reg > 0.5 && reg < 1.5) colFin = vec3(0.92, 0.95, 1.02) * brushed * shade;
         else if (reg >= 1.5 && reg < 2.5) colFin = mix(vec3(0.05, 0.12, 0.24), vec3(0.26, 0.48, 0.72), glassSheen * 0.55 + fresnel * 0.42) * scanGrid;
@@ -4561,41 +4610,48 @@
         vec2 p = (vUv - 0.5) * 2.0;
         p.y *= vFlip;
 
-        float aa = max(fwidth(length(p)), 0.024);
-        float stroke = max(0.064, aa * 1.08);
         float shapeAlpha = 0.0;
         float coreBoost = 1.0;
 
-        if (uShape < 0.5) {
-          float d = sdEquilateralTriangle(p + vec2(0.0, 0.06), 0.70);
-          shapeAlpha = 1.0 - smoothstep(stroke - aa, stroke + aa, abs(d));
-        } else if (uShape < 1.5) {
-          // Volumetric Optical Stardust: pinpoint bright core + soft optical bokeh halo
-          float r = length(p);
-          if (r > 1.0) discard;
+        if (uShape > 0.5 && uShape < 1.5) {
+          // Volumetric Optical Stardust (fast-path: skips fwidth() and skips starCross for 91% non-glint particles!)
+          float r2 = dot(p, p);
+          if (r2 > 1.0) discard;
+          float r = sqrt(r2);
           float bokehSoft = clamp(max(vFlightFocus, 0.0) * 0.35 + vDissolve * 0.14, 0.0, 0.42);
-          float core = exp(-r * r * mix(10.5, 4.8, bokehSoft));
+          float core = exp(-r2 * mix(10.5, 4.8, bokehSoft));
           float halo = (1.0 - smoothstep(0.18, 0.96, r)) * mix(0.46, 0.62, bokehSoft);
-          // Delicate 4-point specular glint on hero stardust particles
           float glintMask = smoothstep(1.22, 1.54, vGlint) * (1.0 - bokehSoft * 0.7);
-          float starCross = exp(-abs(p.x) * 14.0) * exp(-r * 2.6) + exp(-abs(p.y) * 14.0) * exp(-r * 2.6);
+          float starCross = 0.0;
+          if (glintMask > 0.01) {
+            starCross = (exp(-abs(p.x) * 14.0) + exp(-abs(p.y) * 14.0)) * exp(-r * 2.6);
+          }
           shapeAlpha = clamp(core * 0.92 + halo * 0.48 + starCross * 0.24 * glintMask, 0.0, 1.0);
           coreBoost = 1.0 + core * 0.42 + starCross * 0.35 * glintMask;
-        } else if (uShape < 2.5) {
-          float d = length(p) - 0.66;
-          shapeAlpha = 1.0 - smoothstep(stroke - aa, stroke + aa, abs(d));
         } else {
-          float d = sdDiamond(p, 0.74);
-          shapeAlpha = 1.0 - smoothstep(stroke - aa, stroke + aa, abs(d));
+          float aa = max(fwidth(length(p)), 0.024);
+          float stroke = max(0.064, aa * 1.08);
+          if (uShape < 0.5) {
+            float d = sdEquilateralTriangle(p + vec2(0.0, 0.06), 0.70);
+            shapeAlpha = 1.0 - smoothstep(stroke - aa, stroke + aa, abs(d));
+          } else if (uShape < 2.5) {
+            float d = length(p) - 0.66;
+            shapeAlpha = 1.0 - smoothstep(stroke - aa, stroke + aa, abs(d));
+          } else {
+            float d = sdDiamond(p, 0.74);
+            shapeAlpha = 1.0 - smoothstep(stroke - aa, stroke + aa, abs(d));
+          }
         }
 
         if (shapeAlpha < 0.018) discard;
 
-        vec3 procA = paletteForRegion(vRegA, uColorMode, vPhase, vWorldPos, vFresnel, vKeyLight, vRimLight);
-        vec3 procB = paletteForRegion(vRegB, uColorMode, vPhase, vWorldPos, vFresnel, vKeyLight, vRimLight);
         float photoGain = mix(0.76, 1.18, uScatterScale);
-        vec3 colA = mix(procA, vPhotoColA * photoGain, vUseCol.x);
-        vec3 colB = mix(procB, vPhotoColB * photoGain, vUseCol.y);
+        vec3 colA = (vUseCol.x > 0.99)
+          ? (vPhotoColA * photoGain)
+          : ((vMix > 0.995) ? vec3(0.0) : mix(paletteForRegion(vRegA, uColorMode, vPhase, vWorldPos, vFresnel, vKeyLight, vRimLight), vPhotoColA * photoGain, vUseCol.x));
+        vec3 colB = (vUseCol.y > 0.99)
+          ? (vPhotoColB * photoGain)
+          : ((vMix < 0.005) ? vec3(0.0) : mix(paletteForRegion(vRegB, uColorMode, vPhase, vWorldPos, vFresnel, vKeyLight, vRimLight), vPhotoColB * photoGain, vUseCol.y));
         vec3 col = mix(colA, colB, vMix);
 
         float isBeacon = mix(
@@ -4628,7 +4684,7 @@
         alpha *= (1.0 - vDissolve * mix(0.08, 0.34, isPhotoActive) - max(vFlightFocus, 0.0) * 0.14) * calmSwapAtten * uOpacityScale * vBtnAlpha;
         float finalCoreBoost = mix(1.0 + (coreBoost - 1.0) * mix(0.28, 1.0, uScatterScale), coreBoost, 1.0 - isPhotoActive);
 
-        gl_FragColor = vec4(col * finalCoreBoost * (0.76 + 0.24 * depthShade + vFresnel * 0.20), alpha);
+        gl_FragColor = vec4(col * finalCoreBoost * uGlowBoost * (0.76 + 0.24 * depthShade + vFresnel * 0.20), alpha);
       }
     `;
 
@@ -4873,20 +4929,24 @@
     );
     heroGroup.add(proxyMesh);
 
-    // HDR EffectComposer + Refined Selective Bloom + Cinematic Optics
+    // HDR EffectComposer + Refined Selective Bloom (Full MSAA + Optics on Desktop; Zero-MSAA Half-Res Soft Bloom on Mobile!)
     const renderTarget = new THREE.WebGLRenderTarget(
-      window.innerWidth * pixelRatio,
-      window.innerHeight * pixelRatio,
-      { type: THREE.HalfFloatType, samples: 4 }
+      Math.max(1, Math.round(window.innerWidth * pixelRatio)),
+      Math.max(1, Math.round(window.innerHeight * pixelRatio)),
+      { type: THREE.HalfFloatType, samples: IS_MOBILE_BOOT ? 0 : 4 }
     );
     const composer = new EffectComposer(renderer, renderTarget);
+    composer.setPixelRatio(pixelRatio);
     composer.addPass(new RenderPass(scene, camera));
 
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.34,
-      0.30,
-      0.88
+      new THREE.Vector2(
+        IS_MOBILE_BOOT ? Math.max(128, Math.round(window.innerWidth * 0.5)) : window.innerWidth,
+        IS_MOBILE_BOOT ? Math.max(128, Math.round(window.innerHeight * 0.5)) : window.innerHeight
+      ),
+      IS_MOBILE_BOOT ? 0.28 : 0.34,
+      IS_MOBILE_BOOT ? 0.26 : 0.30,
+      IS_MOBILE_BOOT ? 0.84 : 0.88
     );
     composer.addPass(bloomPass);
 
@@ -4917,8 +4977,31 @@
         }
       `
     });
+    cinematicPass.enabled = !IS_MOBILE_BOOT;
     composer.addPass(cinematicPass);
     composer.addPass(new OutputPass());
+
+    function syncRendererQuality(w = window.innerWidth, h = window.innerHeight) {
+      const isMob = w < 768 || IS_COARSE_POINTER;
+      pixelRatio = getTargetPixelRatio();
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(w, h);
+      orbitalStarfield.uniforms.uPixelRatio.value = pixelRatio;
+      composer.setPixelRatio(pixelRatio);
+      composer.setSize(w, h);
+      const bloomScale = isMob ? (mobilePerfTier >= 1 ? 0.35 : 0.5) : 1.0;
+      bloomPass.setSize(Math.max(96, Math.round(w * bloomScale)), Math.max(96, Math.round(h * bloomScale)));
+      bloomPass.strength = isMob ? 0.28 : 0.34;
+      bloomPass.radius = isMob ? 0.26 : 0.30;
+      bloomPass.threshold = isMob ? 0.84 : 0.88;
+      bloomPass.enabled = useComposer;
+      cinematicPass.enabled = !isMob;
+      particleUniforms.uMobileFactor.value = isMob ? 1.0 : 0.0;
+      particleUniforms.uMobileSizeBoost.value = isMob ? (mobilePerfTier >= 1 ? 1.34 : 1.24) : 1.0;
+      particleUniforms.uGlowBoost.value = useComposer ? 1.0 : 1.18;
+      updateParticleBudget();
+    }
+    syncRendererQuality(window.innerWidth, window.innerHeight);
 
     // =========================================================================
     // 5. DYNAMIC PAGE RENDERER & SPA ROUTER
@@ -6465,7 +6548,7 @@
         window._powerRevealObserver.observe(el);
       });
 
-      // Preload WebGL photo-to-particle models referenced by this route
+      // Preload ONLY active/neighbor WebGL photo-particle models (lazy on mobile so opening /#/equipos or Home NEVER freezes!)
       homePhotoSwap = null;
       activeHomePhotoSlug = HOME_FEATURED_OMEGA[0];
       activeEquiposSlug = OMEGA_PRODUCTS[0].slug;
@@ -6476,14 +6559,27 @@
         if (sec.homePhotoShowcase) {
           sec.model = `photo:${HOME_FEATURED_OMEGA[0]}`;
           sec.photoSlug = HOME_FEATURED_OMEGA[0];
-          for (const slug of sec.homePhotoShowcase) requestPhotoModel(slug);
+          requestPhotoModel(HOME_FEATURED_OMEGA[0]);
+          const warmRestHome = () => {
+            for (let hi = 1; hi < sec.homePhotoShowcase.length; hi++) requestPhotoModel(sec.homePhotoShowcase[hi]);
+          };
+          if (IS_MOBILE_BOOT) {
+            if ('requestIdleCallback' in window) window.requestIdleCallback(warmRestHome, { timeout: 2500 });
+            else setTimeout(warmRestHome, 1400);
+          } else {
+            warmRestHome();
+          }
         }
         if (sec.equiposStage) {
           sec.model = `photo:${OMEGA_PRODUCTS[0].slug}`;
           sec.photoSlug = OMEGA_PRODUCTS[0].slug;
-          for (const prod of OMEGA_PRODUCTS) requestPhotoModel(prod.slug);
+          // Warm active + immediate next/prev neighbors instead of decoding all 15 products simultaneously!
+          requestPhotoModel(OMEGA_PRODUCTS[0].slug);
+          if (OMEGA_PRODUCTS[1]) requestPhotoModel(OMEGA_PRODUCTS[1].slug);
+          if (OMEGA_PRODUCTS.length > 2) requestPhotoModel(OMEGA_PRODUCTS[OMEGA_PRODUCTS.length - 1].slug);
         }
       }
+      refreshCachedRouteDom();
 
       // Reset chapter flight, scroll & prime target morph
       chapterFlight = null;
@@ -6877,6 +6973,12 @@
       if (nextSlug !== activeEquiposSlug) {
         swapShowcaseBlocks([infoBlock, asideBlock], applyEqDOM);
         requestPhotoModel(nextSlug);
+        // Lazily pre-warm immediate next & prev dock models on demand
+        const nLen = OMEGA_PRODUCTS.length;
+        if (idx >= 0 && nLen > 2) {
+          requestPhotoModel(OMEGA_PRODUCTS[(idx + 1) % nLen].slug);
+          requestPhotoModel(OMEGA_PRODUCTS[(idx - 1 + nLen) % nLen].slug);
+        }
         const prevSlug = activeEquiposSlug;
         activeEquiposSlug = nextSlug;
         const stageIdx = currentSections.findIndex((s) => s.equiposStage);
@@ -7128,8 +7230,9 @@
     let resetAnimating = false;
 
     // Mouse rotation of 3D models and product photos is intentionally disabled;
-    // pointer tracking only feeds subtle ambient hover shimmer & deep-space parallax.
+    // pointer tracking only feeds subtle ambient hover shimmer & deep-space parallax (disabled on touch screens to save mobile CPU!).
     window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
       mouseNormX = (e.clientX / window.innerWidth) * 2 - 1;
       mouseNormY = -(e.clientY / window.innerHeight) * 2 + 1;
 
@@ -7143,7 +7246,7 @@
       } else {
         hoverTargetActive = 0.0;
       }
-    });
+    }, { passive: true });
 
     window.addEventListener('pointerleave', () => { hoverTargetActive = 0.0; });
 
@@ -7169,14 +7272,23 @@
     let wheelPeakDelta = 0;
     let lastFlightDir = 1.0;
 
+    if (typeof ResizeObserver !== 'undefined' && pageRoot) {
+      new ResizeObserver(() => { cachedStopsDirty = true; }).observe(pageRoot);
+    }
+
     function getChapterStops() {
+      if (!cachedStopsDirty && cachedChapterStops.length === currentSections.length) {
+        return cachedChapterStops;
+      }
       const vh = window.innerHeight || 900;
       const stops = [];
       for (let i = 0; i < currentSections.length; i++) {
-        const el = document.getElementById(`sec-${currentSections[i].id}`);
+        const el = cachedSectionEls[i] || document.getElementById(`sec-${currentSections[i].id}`);
         stops.push(el ? el.offsetTop : i * vh);
       }
       if (stops.length > 0) stops[0] = 0;
+      cachedChapterStops = stops;
+      cachedStopsDirty = false;
       return stops;
     }
 
@@ -7567,18 +7679,32 @@
       });
     }
 
+    let lastResizeW = window.innerWidth;
+    let lastResizeH = window.innerHeight;
+    let resizeDebounceTimer = null;
+
     window.addEventListener('resize', () => {
       const w = window.innerWidth, h = window.innerHeight;
-      camera.aspect = w / h;
+      const widthChanged = Math.abs(w - lastResizeW) >= 2;
+      const isUrlBarSlide = !widthChanged && (w < 960 || IS_COARSE_POINTER) && Math.abs(h - lastResizeH) < 160;
+      lastResizeW = w;
+      lastResizeH = h;
+      cachedStopsDirty = true;
+
+      camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
       updateCameraFraming();
-      updateParticleBudget();
-      renderer.setSize(w, h);
-      composer.setSize(w, h);
-      bloomPass.setSize(w, h);
-      invalidateTextParticleModels();
-      if (!chapterFlight) syncScrollTarget();
-    });
+
+      // Debounce GPU framebuffer reallocation & skip text particle rebuilds on mobile URL-bar height slides!
+      clearTimeout(resizeDebounceTimer);
+      resizeDebounceTimer = setTimeout(() => {
+        syncRendererQuality(window.innerWidth, window.innerHeight);
+        if (widthChanged || !isUrlBarSlide) {
+          invalidateTextParticleModels();
+        }
+        if (!chapterFlight) syncScrollTarget();
+      }, isUrlBarSlide ? 220 : 120);
+    }, { passive: true });
 
     // =========================================================================
     // 7. SYNCHRONIZED CINEMATIC ANIMATION LOOP & CAMERA CHOREOGRAPHY
@@ -7734,6 +7860,11 @@
           uBtnStage: particleUniforms.uBtnStage.value,
           uShape: particleUniforms.uShape.value,
           particleCount: instGeo.instanceCount,
+          particlesVisible: particleMesh.visible,
+          perfTier: mobilePerfTier,
+          bloomEnabled: useComposer && bloomPass.enabled,
+          dpr: Number(pixelRatio.toFixed(2)),
+          fpsAvg: Number(fpsAvg.toFixed(1)),
           photoVisible: photoPlane.visible,
           photoOpacity: Number(photoPlaneMat.opacity.toFixed(4)),
           equiposFitScale: Number(lastEquiposFitScale.toFixed(4)),
@@ -7756,10 +7887,54 @@
       }
     };
 
+    let rafId = null;
+    let isTabHidden = document.hidden;
+    let fpsFrameSum = 0.0;
+    let fpsFrameCount = 0;
+    let fpsAvg = 60.0;
+    let fpsWarmupFrames = 0;
+
+    document.addEventListener('visibilitychange', () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden && animStarted && rafId === null) {
+        clock.getDelta(); // flush background elapsed gap so animations don't jump
+        rafId = requestAnimationFrame(animate);
+      }
+    });
+
     function animate() {
-      requestAnimationFrame(animate);
+      if (isTabHidden) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
 
       const rawDt = clock.getDelta();
+      // Rolling mobile FPS watchdog (only samples active visible frames; auto-scales down ONLY on slow/budget phones)
+      if (rawDt > 0.004 && rawDt < 0.25) {
+        fpsWarmupFrames++;
+        if (fpsWarmupFrames > 20) {
+          fpsFrameSum += rawDt;
+          fpsFrameCount++;
+          if (fpsFrameCount >= 45) {
+            fpsAvg = fpsFrameCount / Math.max(fpsFrameSum, 0.001);
+            fpsFrameSum = 0.0;
+            fpsFrameCount = 0;
+            if (IS_MOBILE_BOOT) {
+              if (fpsAvg < 30 && mobilePerfTier === 0) {
+                mobilePerfTier = 1;
+                activeMobileParticles = 9000;
+                syncRendererQuality(window.innerWidth, window.innerHeight);
+              } else if (fpsAvg < 24 && mobilePerfTier === 1) {
+                mobilePerfTier = 2;
+                activeMobileParticles = 7500;
+                useComposer = false;
+                syncRendererQuality(window.innerWidth, window.innerHeight);
+              }
+            }
+          }
+        }
+      }
       const dt = Math.min(rawDt, 0.05);
       // Clamped flight step (max 45ms/frame): exact real-time at 60-144Hz, buttery smooth on every GPU!
       const dtFlight = Math.min(rawDt, 0.045);
@@ -8035,7 +8210,7 @@
           photoStageFloorMat.opacity = 0.0;
         }
 
-        // Real DOM <h1>/<h2> <-> 52,000-Particle pixel-exact handoff for ALL textStage sections (supports multiple & adjacent textStages!)
+        // Real DOM <h1>/<h2> <-> Particle pixel-exact handoff for ALL textStage sections (zero per-frame querySelectorAll, batch-read -> batch-write!)
         const domTextElA = secA.textStage ? getTextTargetEl(secA) : null;
         const domTextElB = secB.textStage ? getTextTargetEl(secB) : null;
         const nearTextStage = Boolean(secA.textStage || secB.textStage);
@@ -8043,12 +8218,14 @@
         let domTextAnchorA = null;
         let domTextAnchorB = null;
 
-        // Ensure any other off-pair textStage heading on the page stays crisp & visible
-        document.querySelectorAll('[data-particle-text-target]').forEach((el) => {
-          if (el !== domTextElA && el !== domTextElB && el.style.opacity !== '1') {
+        // Ensure any other off-pair textStage heading on the page stays crisp & visible (using cached list!)
+        for (let ti = 0; ti < cachedTextTargetList.length; ti++) {
+          const el = cachedTextTargetList[ti];
+          if (el !== domTextElA && el !== domTextElB && el._lastOp !== '1') {
+            el._lastOp = '1';
             el.style.opacity = '1';
           }
-        });
+        }
 
         if (nearTextStage) {
           let visA = 0.0;
@@ -8067,11 +8244,10 @@
               visB = localT > 0.76 ? THREE.MathUtils.smoothstep(localT, 0.82, 0.98) : 0.0;
             }
           }
-          if (domTextElA) {
-            domTextElA.style.opacity = String(visA);
-            if (domTextElA.getBoundingClientRect().width > 20) {
-              const mA = getDomHeadingWorldMetrics(domTextElA);
-              // When departing a tall scrollable textStage whose heading scrolled off top, launch particles from upper viewport edge cleanly
+          // Batch READ geometry before writing inline opacity (eliminates forced synchronous layout!)
+          if (domTextElA && (localT > 0.002 || flightActive || domTextElA._lastOp !== '1')) {
+            const mA = getDomHeadingWorldMetrics(domTextElA);
+            if (mA.rect.width > 20) {
               if (localT > 0.005 && mA.rect.bottom < 0) {
                 mA.worldY = THREE.MathUtils.clamp(mA.worldY, -2.95, 2.95);
               }
@@ -8079,9 +8255,8 @@
             }
           }
           if (domTextElB && domTextElB !== domTextElA) {
-            domTextElB.style.opacity = String(visB);
-            if (domTextElB.getBoundingClientRect().width > 20) {
-              const mB = getDomHeadingWorldMetrics(domTextElB);
+            const mB = getDomHeadingWorldMetrics(domTextElB);
+            if (mB.rect.width > 20) {
               if (localT < 0.995 && mB.rect.top > window.innerHeight) {
                 mB.worldY = THREE.MathUtils.clamp(mB.worldY, -3.15, 3.15);
               }
@@ -8090,16 +8265,24 @@
           } else if (domTextElB && domTextElB === domTextElA) {
             domTextAnchorB = domTextAnchorA;
           }
+          // Batch WRITE only when opacity string actually changed
+          if (domTextElA) {
+            const opA = visA >= 0.998 ? '1' : (visA <= 0.002 ? '0' : visA.toFixed(3));
+            if (domTextElA._lastOp !== opA) { domTextElA._lastOp = opA; domTextElA.style.opacity = opA; }
+          }
+          if (domTextElB && domTextElB !== domTextElA) {
+            const opB = visB >= 0.998 ? '1' : (visB <= 0.002 ? '0' : visB.toFixed(3));
+            if (domTextElB._lastOp !== opB) { domTextElB._lastOp = opB; domTextElB.style.opacity = opB; }
+          }
           domTextVis = Math.max(secA.textStage ? visA : 0.0, secB.textStage ? visB : 0.0);
           lastDomTextVis = domTextVis;
         } else {
           lastDomTextVis = 1.0;
         }
 
-        // Sequential Cotizar button choreography on Home (#sec-verticales):
-        // diagnostic_meter -> staggered 0..4 Cotizar buttons -> top-exit waiting cloud behind text -> surge into photo:omega-1000!
+        // Sequential Cotizar button choreography on Home (#sec-verticales) — cached DOM handles & batch read/write!
         const nearBtnStage = Boolean(!routeMorphActive && !swapActive && (secA.buttonStage || secB.buttonStage));
-        const vertBtns = Array.from(document.querySelectorAll('#sec-verticales .power-vertical-row [data-quick-quote]')).slice(0, 5);
+        const vertBtns = cachedVertBtns;
         if (nearBtnStage && vertBtns.length > 0 && !prefersReducedMotion) {
           const btnModelKey = secA.buttonStage ? secA.model : secB.model;
           const btnModelData = modelCache.get(btnModelKey) || resolveModelData(btnModelKey);
@@ -8107,38 +8290,40 @@
           const dyArr = [0, 0, 0, 0, 0];
           const waitArr = [0, 0, 0, 0, 0];
           const alphaArr = [1, 1, 1, 1, 1];
+          const metricsArr = [null, null, null, null, null];
 
+          // 1) Batch READ all 5 button rects first
+          for (let k = 0; k < 5; k++) {
+            const btn = vertBtns[k];
+            if (btn && restCenters[k]) {
+              metricsArr[k] = getDomHeadingWorldMetrics(btn);
+              dyArr[k] = metricsArr[k].worldY - restCenters[k].y;
+            }
+          }
+
+          // 2) Compute & batch WRITE styles only when changed
           if (secB.buttonStage && !secA.buttonStage) {
-            // Entering #sec-verticales: staggered пум-пум-пум-пум-пум assembly while list is clearly in view!
             particleUniforms.uBtnStage.value = 1.0;
             for (let k = 0; k < 5; k++) {
               const btn = vertBtns[k];
               btnWaitSmooth[k] = 0.0;
-              if (btn && restCenters[k]) {
-                const m = getDomHeadingWorldMetrics(btn);
-                dyArr[k] = m.worldY - restCenters[k].y;
-              }
               const endS = 0.56 + k * 0.10;
               const domVis = THREE.MathUtils.smoothstep(localT, endS - 0.08, endS + 0.025);
               alphaArr[k] = 1.0 - THREE.MathUtils.smoothstep(domVis, 0.48, 0.99);
               if (btn) {
-                btn.style.opacity = String(Number(domVis.toFixed(3)));
-                btn.style.transform = domVis < 0.995 ? `scale(${(0.90 + 0.10 * domVis).toFixed(3)})` : '';
+                const opStr = domVis >= 0.998 ? '1' : (domVis <= 0.002 ? '0' : domVis.toFixed(3));
+                const trStr = domVis < 0.995 ? `scale(${(0.90 + 0.10 * domVis).toFixed(3)})` : '';
+                if (btn._lastOp !== opStr) { btn._lastOp = opStr; btn.style.opacity = opStr; }
+                if (btn._lastTr !== trStr) { btn._lastTr = trStr; btn.style.transform = trStr; }
               }
             }
           } else {
-            // Settled on #sec-verticales OR leaving toward #sec-equipos (photo:omega-1000)
             particleUniforms.uBtnStage.value = 2.0;
             const leaving = localT > 0.004;
             for (let k = 0; k < 5; k++) {
               const btn = vertBtns[k];
-              let rawScrollWait = 0.0;
-              if (btn && restCenters[k]) {
-                const m = getDomHeadingWorldMetrics(btn);
-                dyArr[k] = m.worldY - restCenters[k].y;
-                // Dissolve button k as soon as it leaves near the top of the viewport (< 138px -> 44px)
-                rawScrollWait = THREE.MathUtils.clamp((138 - m.rect.top) / 94, 0.0, 1.0);
-              }
+              const m = metricsArr[k];
+              const rawScrollWait = m ? THREE.MathUtils.clamp((138 - m.rect.top) / 94, 0.0, 1.0) : 0.0;
               btnWaitSmooth[k] += (rawScrollWait - btnWaitSmooth[k]) * Math.min(1.0, dtScroll * 14.0);
               if (Math.abs(rawScrollWait - btnWaitSmooth[k]) < 0.005) btnWaitSmooth[k] = rawScrollWait;
 
@@ -8152,8 +8337,10 @@
               alphaArr[k] = Math.max(waitAlpha, exitAlpha);
 
               if (btn) {
-                btn.style.opacity = String(Number(domVis.toFixed(3)));
-                btn.style.transform = domVis < 0.995 ? `translateY(${((1.0 - domVis) * -8).toFixed(1)}px) scale(${(0.94 + 0.06 * domVis).toFixed(3)})` : '';
+                const opStr = domVis >= 0.998 ? '1' : (domVis <= 0.002 ? '0' : domVis.toFixed(3));
+                const trStr = domVis < 0.995 ? `translateY(${((1.0 - domVis) * -8).toFixed(1)}px) scale(${(0.94 + 0.06 * domVis).toFixed(3)})` : '';
+                if (btn._lastOp !== opStr) { btn._lastOp = opStr; btn.style.opacity = opStr; }
+                if (btn._lastTr !== trStr) { btn._lastTr = trStr; btn.style.transform = trStr; }
               }
             }
           }
@@ -8175,8 +8362,8 @@
           for (let k = 0; k < 5; k++) btnWaitSmooth[k] = 0.0;
           if (vertBtns.length > 0) {
             for (const btn of vertBtns) {
-              if (btn.style.opacity !== '') btn.style.opacity = '';
-              if (btn.style.transform !== '') btn.style.transform = '';
+              if (btn._lastOp !== '') { btn._lastOp = ''; btn.style.opacity = ''; }
+              if (btn._lastTr !== '') { btn._lastTr = ''; btn.style.transform = ''; }
             }
           }
         }
@@ -8200,6 +8387,8 @@
         if (!flightActive && localT === 0.0 && Math.abs(targetOpacity - particleUniforms.uOpacityScale.value) < 0.04) {
           particleUniforms.uOpacityScale.value = targetOpacity;
         }
+        // Zero GPU vertex/fragment cost when particles are completely invisible (settled photo or textStage!)
+        particleMesh.visible = particleUniforms.uOpacityScale.value > 0.004;
 
         // Update right-side indicator & badge when free-scrolling
         if (!flightActive) {
@@ -8390,7 +8579,11 @@
         resetAnimating = false;
       }
 
-      composer.render();
+      if (useComposer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
 
       // Dismiss showroom entrance curtain immediately (zero navigation drag!)
       if (!window._powerIntroDismissed) {
@@ -8408,14 +8601,16 @@
       if (animStarted) return;
       animStarted = true;
       navigateTo(resolveInitialRoute(), false);
-      // Warm cache for all 10 compact Omega studio cutouts (~350 KB total) so Vitrina switching is instant
-      setTimeout(() => {
-        for (const prod of OMEGA_PRODUCTS) {
-          const im = new Image();
-          im.decoding = 'async';
-          im.src = prod.image;
-        }
-      }, 250);
+      // Warm cache only on desktop so mobile 4G bandwidth stays 100% focused on the visible viewport
+      if (!IS_MOBILE_BOOT) {
+        setTimeout(() => {
+          for (const prod of OMEGA_PRODUCTS) {
+            const im = new Image();
+            im.decoding = 'async';
+            im.src = prod.image;
+          }
+        }, 450);
+      }
       animate();
     }
 

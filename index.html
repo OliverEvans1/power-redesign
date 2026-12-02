@@ -23,10 +23,11 @@
   <meta name="twitter:description" content="+25 años, +14.000 equipos instalados, +2.500 bajo mantenimiento y +50 técnicos especializados con certificación ISO 9001." />
   <meta name="twitter:image" content="https://oliverevans1.github.io/power-redesign/og-image.png" />
 
-  <!-- Monospace data font only (Space Grotesk & Anton are self-hosted locally in src/assets/fonts) -->
+  <!-- Monospace data font loaded non-blocking (Space Grotesk & Anton are self-hosted locally in src/assets/fonts) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /></noscript>
 
   <link rel="stylesheet" href="/src/styles.css" />
 
