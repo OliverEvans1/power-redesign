@@ -3131,9 +3131,9 @@
         title: `${sol.title} — ${sol.tag} | POWER`,
         sections: [
           { id: 's0', label: sol.title, side: 'right', model: sol.heroModel, contextLabel: sol.tag, heading: sol.title, lead: sol.summary, quoteCta: { label: `Cotizar ${sol.title}`, area: 'Soluciones Ω', item: sol.title }, secondaryCta: { label: `Ver las ${OMEGA_SOLUTIONS.length} soluciones`, route: 'soluciones' } },
-          { id: 'desafio', label: 'Ámbito', side: 'left', model: 'open_cabinet', heading: 'Ámbito de aplicación y alcance operativo', lead: sol.scope },
-          { id: 'funciona', label: 'Operatoria', side: 'right', model: 'emv_card', heading: 'Cómo opera la plataforma en campo', lead: sol.operatoria, flowSteps },
-          { id: 'beneficios', label: 'Beneficios', side: 'left', model: 'pcb_motherboard', heading: 'Principales beneficios para la operación', lead: sol.strategicValue, bullets: sol.benefits },
+          { id: 'desafio', label: 'Ámbito', side: 'left', model: 'industrial_tablet', heading: 'Ámbito de aplicación y alcance operativo', lead: sol.scope },
+          { id: 'funciona', label: 'Operatoria', side: 'right', model: 'pipeline_4step', heading: 'Cómo opera la plataforma en campo', lead: sol.operatoria, flowSteps },
+          { id: 'beneficios', label: 'Beneficios', side: 'left', model: 'kiosk_uptime', heading: 'Principales beneficios para la operación', lead: sol.strategicValue, bullets: sol.benefits },
           { id: 'cobertura', label: 'Respaldo', side: 'center', model: 'argentina_network', heading: 'Cobertura técnica certificada ISO 9001 en toda Argentina', lead: 'Implementación llave en mano, integración con sistemas existentes y soporte nacional gestionado mediante Help Desk TITANIUM.', showCities: true },
           { id: 'equipamiento', label: 'Hardware', side: 'left', model: 'omega_lineup', heading: 'Hardware industrial compatible con la línea Omega', lead: 'Escala desde un piloto de validación hasta redes territoriales completas con repuestos y mantenimiento unificado.', cta: { label: 'Explorar Equipos Omega', route: 'equipos' } },
           { id: 'cta', label: 'Consulta', side: 'center', model: 'signal_envelope', heading: `Evaluá ${sol.title} para tu organización`, lead: 'Antes de cada despliegue analizamos factibilidad, integración con sistemas actuales, normativa y métricas de piloto.', quoteCta: { label: 'Hablar con ingeniería', area: 'Soluciones Ω', item: sol.title } }
@@ -3168,8 +3168,8 @@
             lightboxSlug: prod.slug
           },
           { id: 'caracteristicas', label: 'Arquitectura', side: 'left', model: 'pcb_motherboard', heading: 'Electrónica e ingeniería orientada a la continuidad', lead: `${prod.configNote} Cableado estructurado, componentes industriales y módulos reemplazables en campo por +50 técnicos en toda Argentina.` },
-          { id: 'configuracion', label: 'Aplicación', side: 'right', model: 'thermal_printer', heading: prod.uses, lead: 'Admite lectores EMV/NFC, escáneres 2D, impresoras térmicas o A4, biometría y módulos de efectivo según el flujo operativo.' },
-          { id: 'documentacion', label: 'Ficha técnica', side: 'center', model: 'blueprint_board', dimScene: true, heading: 'Especificaciones, ficha descargable e integración', lead: 'Descargá la ficha técnica del modelo o solicitá planos mecánicos, configuración vigente y cotización llave en mano.', quickQuoteCta: { label: `Cotizar ${prod.title}`, area: 'Equipos Omega y Cajeros', item: prod.title }, pdfSlug: prod.slug, relatedProducts: prod.slug }
+          { id: 'configuracion', label: 'Aplicación', side: 'right', model: 'modular_config', heading: prod.uses, lead: 'Admite lectores EMV/NFC, escáneres 2D, impresoras térmicas o A4, biometría y módulos de efectivo según el flujo operativo.' },
+          { id: 'documentacion', label: 'Ficha técnica', side: 'center', model: 'text:sec-documentacion', textStage: true, heading: 'Especificaciones, ficha descargable e integración', lead: 'Descargá la ficha técnica del modelo o solicitá planos mecánicos, configuración vigente y cotización llave en mano.', quickQuoteCta: { label: `Cotizar ${prod.title}`, area: 'Equipos Omega y Cajeros', item: prod.title }, pdfSlug: prod.slug, relatedProducts: prod.slug }
         ]
       };
     }
@@ -3194,14 +3194,14 @@
             scrollSecondary: { label: 'Ver soluciones por industria', target: 'sec-verticales' }
           },
           {
-            id: 'fortalezas', label: 'Por qué POWER', side: 'right', model: 'server_rack',
+            id: 'fortalezas', label: 'Por qué POWER', side: 'right', model: 'power_hub',
             heading: 'Por qué contratar a POWER.',
             accentWord: 'POWER.',
             lead: 'No solo fabricamos terminales: integramos cuatro capacidades bajo un mismo techo para que tu operación escale sin fricción ni equipos fuera de servicio.',
             fourPillars: POWER_PILLARS
           },
           {
-            id: 'clientes', label: 'Clientes', side: 'center', model: 'text:CLIENTES|QUE|CONFÍAN.', textStage: true,
+            id: 'clientes', label: 'Clientes', side: 'center', model: 'text:sec-clientes', textStage: true,
             heading: 'Clientes que confían.',
             lead: 'Bancos, energía, aerolíneas, salud, comercio y organismos públicos operan más de 14.000 equipos instalados en toda Argentina.',
             homeLogos: HOME_LOGO_CLIENTS,
@@ -3275,7 +3275,7 @@
             quickQuoteSecondary: { label: 'Cotizar Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay' }
           },
           {
-            id: 'roi', label: 'Calculadora ROI', side: 'center', model: 'text:ROI_HEADING', textStage: true,
+            id: 'roi', label: 'Calculadora ROI', side: 'center', model: 'text:sec-roi', textStage: true,
             heading: 'Calculá el retorno de inversión para tu operación.',
             accentWord: 'retorno',
             lead: 'Ajustá locales, pedidos diarios y ticket promedio para estimar facturación incremental, ahorro operativo y payback orientativo.',
@@ -3291,7 +3291,7 @@
             quickQuoteCta: { label: 'Solicitar propuesta Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay + Soporte Nacional' }
           },
           {
-            id: 's5', label: 'Contacto', side: 'center', model: 'argentina_network',
+            id: 's5', label: 'Contacto', side: 'center', model: 'kiosk_network',
             heading: 'Desplegá Order & Pay en tus locales.',
             accentWord: 'locales.',
             lead: 'Validamos integración con tu POS actual, configuramos un piloto operativo y acompañamos la instalación en todo el país.',
@@ -3328,7 +3328,7 @@
             showIsoStrip: true
           },
           {
-            id: 'cobertura', label: 'Mapa nacional', side: 'center', model: 'argentina_network', dimScene: true,
+            id: 'cobertura', label: 'Mapa nacional', side: 'center', model: 'text:sec-cobertura', textStage: true,
             heading: 'Mapa de cobertura técnica nacional.',
             accentWord: 'cobertura',
             lead: 'Seleccioná una región para consultar nodos activos, estructura de atención y modalidad de soporte Help Desk TITANIUM.',
@@ -3380,11 +3380,11 @@
       'soluciones-transaccionales': {
         title: 'Soluciones Transaccionales, Order & Pay y Efectivo | POWER',
         sections: [
-          { id: 's0', label: 'Transaccional', side: 'right', model: 'pos_terminal', heading: 'Pagos, efectivo y Order & Pay integrados.', accentWord: 'integrados.', lead: 'Terminales de autoservicio, cajeros automáticos, validación de billetes y cobro sin filas diseñados para operación continua.', cta: { label: 'Calcular ROI Order & Pay', route: 'order-and-pay' }, quickQuoteSecondary: { label: 'Solicitar cotización', area: 'Order & Pay (Gastronomía y Retail)', item: 'Solución Transaccional' } },
+          { id: 's0', label: 'Transaccional', side: 'right', model: 'payment_flow', heading: 'Pagos, efectivo y Order & Pay integrados.', accentWord: 'integrados.', lead: 'Terminales de autoservicio, cajeros automáticos, validación de billetes y cobro sin filas diseñados para operación continua.', cta: { label: 'Calcular ROI Order & Pay', route: 'order-and-pay' }, quickQuoteSecondary: { label: 'Solicitar cotización', area: 'Order & Pay (Gastronomía y Retail)', item: 'Solución Transaccional' } },
           { id: 's1', label: 'Tarjeta EMV', side: 'left', model: 'emv_card', heading: 'Chip EMV, Contactless NFC y QR.', lead: 'Integración directa con redes de tarjetas, billeteras digitales y sistemas de facturación o POS en el punto de cobro.' },
           { id: 's2', label: 'Autogestión', side: 'right', model: 'omega_kiosk', heading: 'Kioscos que amplían tu atención y tu ticket.', lead: 'Experiencias guiadas paso a paso para Order & Pay, cobro de servicios, depósitos, turnos y emisión de comprobantes.' },
           { id: 's3', label: 'Impresión', side: 'left', model: 'thermal_printer', heading: 'Emisión instantánea de comprobantes.', lead: 'Impresoras térmicas de 80 mm e impresoras A4 preparadas para jornadas de miles de operaciones.' },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Escalá tu red transaccional con POWER.', lead: 'Te asesoramos en hardware, integración y despliegue nacional con soporte ISO 9001.', quickQuoteCta: { label: 'Solicitar propuesta', area: 'Equipos Omega y Cajeros', item: 'Red transaccional' }, showOffices: true }
+          { id: 's5', label: 'Contacto', side: 'center', model: 'kiosk_network', heading: 'Escalá tu red transaccional con POWER.', lead: 'Te asesoramos en hardware, integración y despliegue nacional con soporte ISO 9001.', quickQuoteCta: { label: 'Solicitar propuesta', area: 'Equipos Omega y Cajeros', item: 'Red transaccional' }, showOffices: true }
         ]
       },
 
@@ -3394,7 +3394,7 @@
         sections: [
           { id: 's0', label: 'Catálogo', side: 'right', model: 'omega_lineup', heading: 'Hardware industrial respaldado en campo.', accentWord: 'respaldado', lead: 'Priorizamos nuestros equipos de mayor demanda — Order & Pay, recaudación blindada, banca y onboarding — junto al catálogo completo de 15 modelos.', scrollCta: { label: 'Explorar modelos destacados', target: 'sec-s1' }, quickQuoteSecondary: { label: 'Pedir recomendación técnica', area: 'Equipos Omega y Cajeros', item: 'Asesoramiento de catálogo' } },
           { id: 's1', label: '15 Modelos', side: 'center', model: 'photo:omega-1000', photoSlug: 'omega-1000', heading: 'Línea Omega y Cajeros', lead: 'Filtrá por destacados o categoría, descargá la ficha PDF o solicitá cotización directa.', equiposStage: true },
-          { id: 's2', label: 'Periféricos', side: 'left', model: 'barcode_scanner', heading: 'Chasis industrial más periféricos homologados.', lead: 'Combiná escáneres 2D, lectores biométricos, validadores de billetes, escáneres de cheques y módulos EMV/NFC.' },
+          { id: 's2', label: 'Periféricos', side: 'left', model: 'modular_config', heading: 'Chasis industrial más periféricos homologados.', lead: 'Combiná escáneres 2D, lectores biométricos, validadores de billetes, escáneres de cheques y módulos EMV/NFC.' },
           { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Pedí una recomendación técnica para tu operación.', lead: 'Recibí comparativa de modelos vigentes, fichas PDF y propuesta llave en mano.', quickQuoteCta: { label: 'Solicitar cotización', area: 'Equipos Omega y Cajeros', item: 'Comparativa de equipos' }, showOffices: true }
         ]
       },
@@ -3403,12 +3403,12 @@
       industrias: {
         title: 'Soluciones por Industria | POWER Argentina',
         sections: [
-          { id: 's0', label: 'Verticales', side: 'center', model: 'server_rack', dimScene: true, heading: 'Cinco verticales. Soluciones listas para operar.', accentWord: 'Soluciones', lead: 'Organizamos tecnología, ingeniería propia y servicio nacional alrededor de los resultados concretos de cada sector.', verticalsList: POWER_VERTICALS },
+          { id: 's0', label: 'Verticales', side: 'center', model: 'text:sec-s0', textStage: true, heading: 'Cinco verticales. Soluciones listas para operar.', accentWord: 'Soluciones', lead: 'Organizamos tecnología, ingeniería propia y servicio nacional alrededor de los resultados concretos de cada sector.', verticalsList: POWER_VERTICALS },
           { id: 's1', label: 'Gastronomía', side: 'right', model: 'omega_kiosk', heading: 'Gastronomía y retail con Order & Pay.', accentWord: 'Order', lead: 'Eliminá filas, reducí costos de caja e incrementá el ticket promedio con venta sugerida en cada pedido.', cta: { label: 'Abrir calculadora ROI', route: 'order-and-pay' }, quickQuoteSecondary: { label: 'Cotizar Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay' } },
           { id: 's2', label: 'Banca', side: 'left', model: 'cash_vault', heading: 'Bancos y fintech: cajeros, tarjetas y onboarding.', accentWord: 'fintech:', lead: 'Cajeros automáticos GRG y Omega 5000D, emisión instantánea Ω Dispenser, onboarding biométrico y soporte nacional ISO 9001.', cta: { label: 'Ver propuesta banca', route: 'lp-bancos-cajeros' } },
           { id: 's3', label: 'Identidad', side: 'right', model: 'biometric_scanner', heading: 'Identidad, seguridad y aeropuertos.', accentWord: 'aeropuertos.', lead: 'Lectura ICAO, biometría facial, e-gates migratorios Ω-47-ABC, validación de boarding pass y control de acceso.', secondaryLink: { label: 'Ver Ω-47-ABC', route: 'solucion-omega-47-abc' } },
           { id: 's4', label: 'Salud', side: 'left', model: 'omega_health_booth', heading: 'Salud y organismos públicos.', accentWord: 'públicos.', lead: 'Gestión de turnos Turnos Web, admisión biométrica Ω Nosocomios, cabinas primarias Ω-1000 y emisión A4.', secondaryLink: { label: 'Ver Ω Nosocomios', route: 'solucion-omega-nosocomios' } },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'satellite_dish', heading: 'Evaluemos la solución para tu sector.', lead: 'Compartinos el contexto de tu operación para dimensionar equipamiento, integración y respaldo nacional.', quickQuoteCta: { label: 'Solicitar propuesta', area: 'Consulta comercial', item: 'Evaluación por industria' }, showOffices: true }
+          { id: 's5', label: 'Contacto', side: 'center', model: 'power_hub', heading: 'Evaluemos la solución para tu sector.', lead: 'Compartinos el contexto de tu operación para dimensionar equipamiento, integración y respaldo nacional.', quickQuoteCta: { label: 'Solicitar propuesta', area: 'Consulta comercial', item: 'Evaluación por industria' }, showOffices: true }
         ]
       },
 
@@ -3416,10 +3416,10 @@
       proyectos: {
         title: 'Proyectos Llave en Mano | POWER',
         sections: [
-          { id: 's0', label: 'Proyectos', side: 'right', model: 'toolkit_case', heading: 'Del requerimiento al despliegue nacional.', accentWord: 'despliegue', lead: 'Ejecutamos proyectos integrales con control de ingeniería, fabricación en planta propia, logística y puesta en marcha con +50 técnicos.', quickQuoteCta: { label: 'Presentar proyecto', area: 'Ingeniería y Fabricación', item: 'Proyecto llave en mano' } },
+          { id: 's0', label: 'Proyectos', side: 'right', model: 'project_crate', heading: 'Del requerimiento al despliegue nacional.', accentWord: 'despliegue', lead: 'Ejecutamos proyectos integrales con control de ingeniería, fabricación en planta propia, logística y puesta en marcha con +50 técnicos.', quickQuoteCta: { label: 'Presentar proyecto', area: 'Ingeniería y Fabricación', item: 'Proyecto llave en mano' } },
           { id: 's1', label: 'Método', side: 'left', model: 'blueprint_board', heading: 'Planificación técnica verificable.', lead: 'Relevamiento de sitios, alcance cerrado, piloto en laboratorio, validación de integración y cronograma por etapas.' },
           { id: 's2', label: 'Piloto', side: 'right', model: 'oscilloscope_bench', heading: 'Validación en laboratorio antes de escalar.', lead: 'Pruebas de periféricos, conectividad con sistemas existentes y estrés operativo antes del despliegue masivo.' },
-          { id: 's3', label: 'Cobertura', side: 'center', model: 'argentina_network', dimScene: true, heading: 'Despliegue y soporte en todo el país.', lead: 'Logística dedicada y técnicos propios desde Buenos Aires hasta Jujuy, Córdoba, Mendoza, Neuquén y Ushuaia.', argentinaCoverageMap: true },
+          { id: 's3', label: 'Cobertura', side: 'center', model: 'text:sec-s3', textStage: true, heading: 'Despliegue y soporte en todo el país.', lead: 'Logística dedicada y técnicos propios desde Buenos Aires hasta Jujuy, Córdoba, Mendoza, Neuquén y Ushuaia.', argentinaCoverageMap: true },
           { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Armemos el plan de tu proyecto.', lead: 'Coordiná una sesión técnica con nuestro equipo de ingeniería y operaciones.', quickQuoteCta: { label: 'Solicitar reunión técnica', area: 'Ingeniería y Fabricación', item: 'Sesión técnica de proyecto' }, showOffices: true }
         ]
       },
@@ -3429,9 +3429,9 @@
         title: 'Nosotros — +25 Años de POWER | Argentina',
         sections: [
           { id: 's0', label: '+25 Años', side: 'right', model: 'timeline_totem', heading: '+25 años transformando operaciones en Argentina.', accentWord: 'transformando', lead: 'Integramos industria propia, ingeniería, soluciones de autoservicio y una red nacional de +50 técnicos certificados ISO 9001.', heroKpis: POWER_KPIS },
-          { id: 's1', label: 'Capacidades', side: 'left', model: 'power_engine', heading: 'Cuatro capacidades bajo un mismo techo.', lead: 'Planta productiva en Buenos Aires, laboratorio propio y Help Desk TITANIUM operando en todo el territorio.', fourPillars: POWER_PILLARS, showIsoStrip: true },
-          { id: 's3', label: '33 Clientes', side: 'center', model: 'plates_wall', dimScene: true, heading: 'Organizaciones que confían en POWER.', lead: 'Más de 14.000 equipos instalados en entidades financieras, organismos públicos, salud, energía y empresas líderes de Argentina.', clientWall: true },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Conocé nuestra planta y equipo.', lead: 'Te invitamos a conversar sobre tu próximo despliegue tecnológico o esquema de continuidad operativa.', quickQuoteCta: { label: 'Contactar a POWER', area: 'Consulta comercial', item: 'Reunión institucional' }, showOffices: true }
+          { id: 's1', label: 'Capacidades', side: 'left', model: 'power_hub', heading: 'Cuatro capacidades bajo un mismo techo.', lead: 'Planta productiva en Buenos Aires, laboratorio propio y Help Desk TITANIUM operando en todo el territorio.', fourPillars: POWER_PILLARS, showIsoStrip: true },
+          { id: 's3', label: '33 Clientes', side: 'center', model: 'text:sec-s3', textStage: true, heading: 'Organizaciones que confían en POWER.', lead: 'Más de 14.000 equipos instalados en entidades financieras, organismos públicos, salud, energía y empresas líderes de Argentina.', clientWall: true },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'power_engine', heading: 'Conocé nuestra planta y equipo.', lead: 'Te invitamos a conversar sobre tu próximo despliegue tecnológico o esquema de continuidad operativa.', quickQuoteCta: { label: 'Contactar a POWER', area: 'Consulta comercial', item: 'Reunión institucional' }, showOffices: true }
         ]
       },
 
@@ -3466,8 +3466,8 @@
             id: 's5',
             label: 'Cobertura',
             side: 'center',
-            model: 'argentina_network',
-            dimScene: true,
+            model: 'text:sec-s5',
+            textStage: true,
             heading: 'Buenos Aires hacia todo el país.',
             accentWord: 'país.',
             lead: 'Planta productiva, laboratorio propio y Help Desk TITANIUM certificado ISO 9001 con +50 técnicos de Jujuy a Ushuaia.',
@@ -3481,9 +3481,9 @@
       soluciones: {
         title: 'Soluciones por Industria — Order & Pay, Banca, Identidad y Salud | POWER',
         sections: [
-          { id: 's0', label: 'Verticales', side: 'center', model: 'power_engine', dimScene: true, heading: 'Soluciones por industria listas para operar.', accentWord: 'Soluciones', lead: 'Vendemos resultados operativos concretos: más ticket en gastronomía, menos filas, bancos automatizados, fronteras seguras y continuidad técnica nacional.', verticalsList: POWER_VERTICALS },
-          { id: 'catalogo', label: '17 Soluciones', side: 'center', model: 'omega_lineup', dimScene: true, heading: 'Portafolio completo de soluciones POWER.', accentWord: 'soluciones', lead: 'Filtrá por industria y abrí cualquier plataforma para revisar operatoria, beneficios y cotización directa.', solutionTable: true },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: '¿Necesitás una solución combinada?', lead: 'Integramos módulos de hardware propio, software y soporte nacional en un despliegue unificado.', quickQuoteCta: { label: 'Hablar con ingeniería', area: 'Soluciones Ω (Banca / Identidad / Salud)', item: 'Solución combinada' }, showOffices: true }
+          { id: 's0', label: 'Verticales', side: 'center', model: 'text:sec-s0', textStage: true, heading: 'Soluciones por industria listas para operar.', accentWord: 'Soluciones', lead: 'Vendemos resultados operativos concretos: más ticket en gastronomía, menos filas, bancos automatizados, fronteras seguras y continuidad técnica nacional.', verticalsList: POWER_VERTICALS },
+          { id: 'catalogo', label: '17 Soluciones', side: 'center', model: 'text:sec-catalogo', textStage: true, heading: 'Portafolio completo de soluciones POWER.', accentWord: 'soluciones', lead: 'Filtrá por industria y abrí cualquier plataforma para revisar operatoria, beneficios y cotización directa.', solutionTable: true },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'power_hub', heading: '¿Necesitás una solución combinada?', lead: 'Integramos módulos de hardware propio, software y soporte nacional en un despliegue unificado.', quickQuoteCta: { label: 'Hablar con ingeniería', area: 'Soluciones Ω (Banca / Identidad / Salud)', item: 'Solución combinada' }, showOffices: true }
         ]
       },
 
@@ -3504,7 +3504,7 @@
             scrollSecondary: { label: 'Calcular ROI de mi local', target: 'sec-roi' }
           },
           {
-            id: 'roi', label: 'ROI', side: 'center', model: 'pos_terminal', dimScene: true,
+            id: 'roi', label: 'ROI', side: 'center', model: 'text:sec-roi', textStage: true,
             heading: 'Estimá el retorno de tu inversión en 30 segundos.',
             accentWord: 'retorno',
             lead: 'Ingresá los datos de tu operación y enviá la proyección directo a nuestro equipo comercial.',
@@ -3540,7 +3540,7 @@
             scrollSecondary: { label: 'Ver mapa de cobertura', target: 'sec-cobertura' }
           },
           {
-            id: 'cobertura', label: 'Cobertura', side: 'center', model: 'argentina_network', dimScene: true,
+            id: 'cobertura', label: 'Cobertura', side: 'center', model: 'text:sec-cobertura', textStage: true,
             heading: '+50 técnicos especializados de Jujuy a Ushuaia.',
             accentWord: 'técnicos',
             lead: 'Seleccioná tu región para conocer la estructura operativa y solicitar cotización de mantenimiento.',
@@ -3574,7 +3574,7 @@
             scrollSecondary: { label: 'Ver clientes financieros', target: 'sec-bancos' }
           },
           {
-            id: 'bancos', label: 'Clientes', side: 'center', model: 'cash_vault', dimScene: true,
+            id: 'bancos', label: 'Clientes', side: 'center', model: 'text:sec-bancos', textStage: true,
             heading: 'Entidades financieras que ya operan con POWER.',
             accentWord: 'financieras',
             lead: 'Experiencia probada en redes bancarias, depósitos de efectivo de alto volumen, emisión de tarjetas y mantenimiento multimarca ISO 9001.',
@@ -3880,11 +3880,17 @@
       };
     }
 
+    function getTextTargetEl(secOrId) {
+      const id = typeof secOrId === 'string' ? secOrId : (secOrId ? `sec-${secOrId.id}` : '');
+      if (!id) return null;
+      return document.querySelector(`[data-particle-text-target="${id}"]`);
+    }
+
     function buildTextParticleModel(textSpec) {
       const key = `text:${textSpec}`;
       if (modelCache.has(key)) return modelCache.get(key);
 
-      const domEl = document.getElementById('particle-text-target');
+      const domEl = getTextTargetEl(textSpec) || document.querySelector('[data-particle-text-target]');
       const cvs = document.createElement('canvas');
       const ctx = cvs.getContext('2d', { willReadFrequently: true });
       let cw = 640;
@@ -4022,7 +4028,7 @@
       }
 
       const result = { pos, norm, reg, prio, col, isPhoto: true, isText: true };
-      modelCache.set(key, result);
+      if (pts.length > 0) modelCache.set(key, result);
       return result;
     }
 
@@ -5445,19 +5451,18 @@
       const isRightObj = sec.side === 'right';
 
       const wordCount = String(sec.heading || '').trim().split(/\s+/).filter(Boolean).length;
-      const isClientsTextStage = Boolean(sec.textStage && (sec.homeLogos || sec.clientRoster));
+      const isClientsTextStage = Boolean(sec.textStage && sec.id === 'clientes');
       const isLongEditorial = !isHero && !isClientsTextStage && wordCount >= 6;
       const headingTypeClass = isHero
         ? (sec.heroCommercial ? 'power-heading--hero power-heading--hero-commercial' : 'power-heading--hero')
         : (isLongEditorial ? 'power-heading--editorial' : 'power-heading--section');
       const headingMarkup = decorateTypographyHeading(sec.heading, 'power-heading-outline', sec.accentWord || null);
+      const textTargetAttr = sec.textStage ? ` data-particle-text-target="sec-${sec.id}"` : '';
       const headingTag = isClientsTextStage
         ? `<h2 class="sr-only">${sec.heading}</h2>`
-        : sec.textStage
-          ? `<h2 id="particle-text-target" class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`
-          : isHero
-            ? `<h1 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h1>`
-            : `<h2 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`;
+        : isHero
+          ? `<h1${textTargetAttr} class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h1>`
+          : `<h2${textTargetAttr} class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`;
 
       // Context label ONLY on specific solution / product / landing heroes
       const contextHTML = sec.contextLabel
@@ -5843,7 +5848,7 @@
             <section id="sec-${sec.id}" class="reveal-section power-section--center min-h-[100dvh] flex flex-col justify-center items-center py-24 px-6 sm:px-10">
               <div class="w-full max-w-[1080px] mx-auto pointer-events-auto">
                 <div class="power-client-head">
-                  <h2 id="particle-text-target" class="power-particle-title">
+                  <h2 data-particle-text-target="sec-${sec.id}" class="power-particle-title">
                     <span>Clientes</span>
                     <span>que</span>
                     <span class="power-heading-outline">confían.</span>
@@ -6500,10 +6505,11 @@
       const secLand = currentSections[landIdx];
       const m0 = secLand.model;
       const m1 = currentSections[Math.min(landIdx + 1, currentSections.length - 1)].model;
-      setActiveModelLabel(MODEL_LABELS[m0] || (secLand.photoSlug ? secLand.label : m0));
+      setActiveModelLabel(MODEL_LABELS[m0] || ((secLand.photoSlug || secLand.textStage || secLand.buttonStage) ? secLand.label : m0));
 
       const isDeskInit = window.innerWidth >= 1024;
-      if (prevVisual && !prefersReducedMotion && prevVisual.model && prevVisual.model !== m0 && !secLand.dimScene && !secLand.textStage) {
+      const prevIsDomModel = Boolean(prevVisual?.model && (prevVisual.model.startsWith('text:') || prevVisual.model.startsWith('buttons:')));
+      if (prevVisual && !prefersReducedMotion && prevVisual.model && !prevIsDomModel && prevVisual.model !== m0 && !secLand.dimScene && !secLand.textStage && !secLand.buttonStage) {
         // Launch silky 3D particle morph from previous page's model -> new page's landing model!
         loadMorphPair(prevVisual.model, m0);
         particleUniforms.uMorph.value = 0.0;
@@ -7450,7 +7456,7 @@
         if (y >= start && y < end) {
           const span = Math.max(end - start, 1);
           const sec = currentSections[i];
-          const isTallShowcase = Boolean((sec.equiposStage || sec.homePhotoShowcase || sec.buttonStage) && span > vh + 40);
+          const isTallShowcase = Boolean((sec.equiposStage || sec.homePhotoShowcase || sec.buttonStage || sec.textStage) && span > vh + 40);
           if (sec.dimScene || isTallShowcase) {
             const exitBand = Math.min(vh * 0.36, span * 0.24);
             const exitStart = end - exitBand;
@@ -7602,7 +7608,7 @@
     function getRestYForSec(sec, isDesktop) {
       if (sec.buttonStage) return 0.0;
       if (sec.equiposStage) return isDesktop ? 0.0 : 1.18;
-      if (sec.side === 'center' && !sec.dimScene) return isDesktop ? 1.36 : 1.35;
+      if (sec.side === 'center' && !sec.dimScene) return isDesktop ? 1.44 : 1.38;
       if (!isDesktop && sec.photoSlug) return 1.48;
       return 0.0;
     }
@@ -7616,7 +7622,7 @@
       if (sec.photoSlug) return { yaw: 0.0, pitch: 0.0, scale: isDesktop ? 1.06 : 0.62 };
       const base = MODEL_VIEW[sec.model] || { yaw: -0.24, pitch: 0.08, scale: 1.0 };
       if (sec.side === 'center' && !sec.dimScene) {
-        return { yaw: base.yaw, pitch: base.pitch, scale: base.scale * 0.64 };
+        return { yaw: base.yaw, pitch: base.pitch, scale: base.scale * 0.58 };
       }
       return base;
     }
@@ -7632,12 +7638,14 @@
       particleUniforms.uMorph.value = 0.0;
       particleUniforms.uScatterScale.value = 1.0;
       particleUniforms.uBtnStage.value = sec.buttonStage ? 2.0 : 0.0;
-      particleUniforms.uOpacityScale.value = sec.dimScene ? 0.0 : (isDesk ? 1.0 : (sec.textStage || sec.buttonStage || sec.photoSlug ? 0.96 : 0.42));
+      particleUniforms.uOpacityScale.value = (sec.dimScene || sec.textStage) ? 0.0 : (isDesk ? 1.0 : (sec.buttonStage || sec.photoSlug ? 0.96 : 0.42));
       if (pulse) particleUniforms.uPulseTime.value = clock.elapsedTime;
       const eqFit = sec.equiposStage ? getEquiposStageFit(sec.photoSlug || activeEquiposSlug, isDesk) : null;
+      const txtEl = sec.textStage ? getTextTargetEl(sec) : null;
+      const txtAnchor = (txtEl && txtEl.getBoundingClientRect().width > 20) ? getDomHeadingWorldMetrics(txtEl) : null;
       heroGroup.position.set(
-        eqFit ? eqFit.worldX : (sec.buttonStage ? 0.0 : sideToX(sec.side, isDesk)),
-        eqFit ? eqFit.worldY : getRestYForSec(sec, isDesk),
+        txtAnchor ? txtAnchor.worldX : (eqFit ? eqFit.worldX : (sec.buttonStage ? 0.0 : sideToX(sec.side, isDesk))),
+        txtAnchor ? txtAnchor.worldY : (eqFit ? eqFit.worldY : getRestYForSec(sec, isDesk)),
         sec.dimScene ? -1.4 : 0.0
       );
       const v = getRestViewForSec(sec, isDesk);
@@ -8027,30 +8035,65 @@
           photoStageFloorMat.opacity = 0.0;
         }
 
-        // Real DOM <h2> <-> 52,000-Particle pixel-exact handoff for textStage sections (razor-sharp vector text when settled!)
-        const domTextEl = document.getElementById('particle-text-target');
-        let domTextVis = 1.0;
-        let domTextAnchor = null;
+        // Real DOM <h1>/<h2> <-> 52,000-Particle pixel-exact handoff for ALL textStage sections (supports multiple & adjacent textStages!)
+        const domTextElA = secA.textStage ? getTextTargetEl(secA) : null;
+        const domTextElB = secB.textStage ? getTextTargetEl(secB) : null;
         const nearTextStage = Boolean(secA.textStage || secB.textStage);
-        if (domTextEl) {
+        let domTextVis = 0.0;
+        let domTextAnchorA = null;
+        let domTextAnchorB = null;
+
+        // Ensure any other off-pair textStage heading on the page stays crisp & visible
+        document.querySelectorAll('[data-particle-text-target]').forEach((el) => {
+          if (el !== domTextElA && el !== domTextElB && el.style.opacity !== '1') {
+            el.style.opacity = '1';
+          }
+        });
+
+        if (nearTextStage) {
+          let visA = 0.0;
+          let visB = 0.0;
           if (prefersReducedMotion) {
-            domTextVis = 1.0;
-          } else if (secA.textStage && secB.textStage) {
-            domTextVis = 1.0;
-          } else if (secA.textStage && localT < 0.24) {
-            domTextVis = 1.0 - THREE.MathUtils.smoothstep(localT, 0.01, 0.16);
-          } else if (secB.textStage && localT > 0.76) {
-            domTextVis = THREE.MathUtils.smoothstep(localT, 0.82, 0.98);
-          } else if (nearTextStage) {
-            domTextVis = 0.0;
+            visA = 1.0;
+            visB = 1.0;
+          } else if (idxA === idxB) {
+            visA = 1.0;
+            visB = 1.0;
           } else {
-            domTextVis = 1.0;
+            if (secA.textStage) {
+              visA = localT < 0.24 ? (1.0 - THREE.MathUtils.smoothstep(localT, 0.01, 0.16)) : 0.0;
+            }
+            if (secB.textStage) {
+              visB = localT > 0.76 ? THREE.MathUtils.smoothstep(localT, 0.82, 0.98) : 0.0;
+            }
           }
-          domTextEl.style.opacity = String(domTextVis);
+          if (domTextElA) {
+            domTextElA.style.opacity = String(visA);
+            if (domTextElA.getBoundingClientRect().width > 20) {
+              const mA = getDomHeadingWorldMetrics(domTextElA);
+              // When departing a tall scrollable textStage whose heading scrolled off top, launch particles from upper viewport edge cleanly
+              if (localT > 0.005 && mA.rect.bottom < 0) {
+                mA.worldY = THREE.MathUtils.clamp(mA.worldY, -2.95, 2.95);
+              }
+              domTextAnchorA = mA;
+            }
+          }
+          if (domTextElB && domTextElB !== domTextElA) {
+            domTextElB.style.opacity = String(visB);
+            if (domTextElB.getBoundingClientRect().width > 20) {
+              const mB = getDomHeadingWorldMetrics(domTextElB);
+              if (localT < 0.995 && mB.rect.top > window.innerHeight) {
+                mB.worldY = THREE.MathUtils.clamp(mB.worldY, -3.15, 3.15);
+              }
+              domTextAnchorB = mB;
+            }
+          } else if (domTextElB && domTextElB === domTextElA) {
+            domTextAnchorB = domTextAnchorA;
+          }
+          domTextVis = Math.max(secA.textStage ? visA : 0.0, secB.textStage ? visB : 0.0);
           lastDomTextVis = domTextVis;
-          if (nearTextStage && domTextEl.getBoundingClientRect().width > 20) {
-            domTextAnchor = getDomHeadingWorldMetrics(domTextEl);
-          }
+        } else {
+          lastDomTextVis = 1.0;
         }
 
         // Sequential Cotizar button choreography on Home (#sec-verticales):
@@ -8170,13 +8213,21 @@
 
         // Continuous spatial framing — ZERO settle jump!
         const xForSec = (sec) => {
-          if (sec.textStage && domTextAnchor) return domTextAnchor.worldX;
+          if (sec.textStage) {
+            if (sec === secA && domTextAnchorA) return domTextAnchorA.worldX;
+            if (sec === secB && domTextAnchorB) return domTextAnchorB.worldX;
+            return 0.0;
+          }
           if (sec.buttonStage) return 0.0;
           if (sec.equiposStage && equiposFit) return equiposFit.worldX;
           return sideToX(sec.side, isDesktop);
         };
         const yForSec = (sec) => {
-          if (sec.textStage && domTextAnchor) return domTextAnchor.worldY;
+          if (sec.textStage) {
+            if (sec === secA && domTextAnchorA) return domTextAnchorA.worldY;
+            if (sec === secB && domTextAnchorB) return domTextAnchorB.worldY;
+            return 1.25;
+          }
           if (sec.buttonStage) return 0.0;
           if (sec.equiposStage && equiposFit) return equiposFit.worldY;
           return getRestYForSec(sec, isDesktop);

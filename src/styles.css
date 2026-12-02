@@ -2663,6 +2663,22 @@ header.is-landing-mode [data-route="contacto"] {
   stroke-width: 1;
   stroke-linejoin: round;
   cursor: pointer;
+  outline: none;
+}
+
+.power-arg-svg *:focus {
+  outline: none;
+}
+
+.power-arg-region:focus {
+  outline: none;
+}
+
+.power-arg-region:focus-visible {
+  outline: none;
+  stroke: #ffffff;
+  stroke-width: 1.9;
+  filter: drop-shadow(0 0 10px rgba(255, 173, 121, 0.72));
 }
 
 .power-arg-region--island {
