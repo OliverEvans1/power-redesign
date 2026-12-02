@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POWER — Tecnología en acción</title>
-  <meta name="description" content="POWER Argentina: 26 años en ingeniería y fabricación de terminales de autogestión Línea Omega, cajeros automáticos, soluciones transaccionales y servicio técnico multimarca certificado ISO 9001." />
+  <title>POWER — Diseñamos tecnología. Transformamos operaciones.</title>
+  <meta name="description" content="POWER Argentina: +25 años, +14.000 equipos instalados y +50 técnicos en todo el país. Soluciones de autoservicio, Order & Pay, medios de pago, biometría e ingeniería propia con servicio técnico ISO 9001." />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph & Social Preview (WhatsApp, LinkedIn, Telegram, X) -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
   <meta property="og:site_name" content="POWER Argentina" />
-  <meta property="og:title" content="POWER — Tecnología en acción" />
-  <meta property="og:description" content="Ingeniería y fabricación de terminales de autogestión Línea Omega, cajeros automáticos y servicio técnico multimarca ISO 9001 en toda Argentina." />
+  <meta property="og:title" content="POWER — Diseñamos tecnología. Transformamos operaciones." />
+  <meta property="og:description" content="Soluciones de autoservicio, Order & Pay, automatización, medios de pago e identificación con ingeniería propia y +50 técnicos en toda Argentina." />
   <meta property="og:url" content="https://oliverevans1.github.io/power-redesign/" />
   <meta property="og:image" content="https://oliverevans1.github.io/power-redesign/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="POWER — Tecnología en acción. Terminales de autogestión Línea Omega y servicio técnico ISO 9001 en Argentina." />
+  <meta property="og:image:alt" content="POWER — Diseñamos tecnología. Transformamos operaciones. Autoservicio, Order & Pay, ingeniería propia y servicio técnico ISO 9001 en Argentina." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="POWER — Tecnología en acción" />
-  <meta name="twitter:description" content="26 años en ingeniería propia, terminales Línea Omega, cajeros automáticos y servicio técnico nacional ISO 9001." />
+  <meta name="twitter:title" content="POWER — Diseñamos tecnología. Transformamos operaciones." />
+  <meta name="twitter:description" content="+25 años, +14.000 equipos instalados, +2.500 bajo mantenimiento y +50 técnicos especializados con certificación ISO 9001." />
   <meta name="twitter:image" content="https://oliverevans1.github.io/power-redesign/og-image.png" />
 
   <!-- Monospace data font only (Space Grotesk & Anton are self-hosted locally in src/assets/fonts) -->
@@ -94,8 +94,8 @@
   <div id="canvas-container" aria-hidden="true"></div>
 
   <!-- Minimal Architectural Header (NEW POWER language) -->
-  <header class="nav-glass fixed top-0 inset-x-0 z-40">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between gap-6">
+  <header id="site-header" class="nav-glass fixed top-0 inset-x-0 z-40">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-10 h-[72px] flex items-center justify-between gap-4">
       <button
         type="button"
         data-route="home"
@@ -140,24 +140,32 @@
       </button>
 
       <!-- Desktop Navigation -->
-      <nav aria-label="Navegación principal" class="hidden xl:flex items-center gap-7 text-[13.5px] font-semibold text-[#a7a7ad]">
+      <nav id="desktop-nav" aria-label="Navegación principal" class="hidden xl:flex items-center gap-6 text-[13.5px] font-semibold text-[#a7a7ad]">
         <button type="button" data-route="soluciones" class="nav-link whitespace-nowrap cursor-pointer">Soluciones</button>
+        <button type="button" data-route="order-and-pay" class="nav-link whitespace-nowrap cursor-pointer">Order &amp; Pay</button>
         <button type="button" data-route="servicio-tecnico" class="nav-link whitespace-nowrap cursor-pointer">Servicio técnico</button>
-        <button type="button" data-route="ingenieria-fabricacion" class="nav-link whitespace-nowrap cursor-pointer">Ingeniería</button>
-        <button type="button" data-route="soluciones-transaccionales" class="nav-link whitespace-nowrap cursor-pointer">Pagos</button>
         <button type="button" data-route="equipos" class="nav-link whitespace-nowrap cursor-pointer">Equipos</button>
-        <button type="button" data-route="industrias" class="nav-link whitespace-nowrap cursor-pointer">Industrias</button>
+        <button type="button" data-route="ingenieria-fabricacion" class="nav-link whitespace-nowrap cursor-pointer">Ingeniería</button>
         <button type="button" data-route="proyectos" class="nav-link whitespace-nowrap cursor-pointer">Proyectos</button>
         <button type="button" data-route="nosotros" class="nav-link whitespace-nowrap cursor-pointer">Nosotros</button>
       </nav>
 
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3 sm:gap-4">
         <button
           type="button"
           data-route="contacto"
-          class="nav-link nav-link--accent text-[13.5px] font-semibold whitespace-nowrap cursor-pointer"
+          class="nav-link hidden sm:inline-flex text-[13.5px] font-semibold whitespace-nowrap cursor-pointer"
         >
           Contacto
+        </button>
+
+        <button
+          type="button"
+          data-quick-quote="Consulta comercial"
+          data-quick-item=""
+          class="power-header-cta whitespace-nowrap cursor-pointer"
+        >
+          Cotizar
         </button>
 
         <!-- Mobile / Tablet Menu Button -->
@@ -182,10 +190,10 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 text-sm">
         <button type="button" data-route="home" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Inicio</button>
         <button type="button" data-route="soluciones" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Soluciones</button>
+        <button type="button" data-route="order-and-pay" class="nav-link text-left py-2.5 border-b border-white/10 text-[#ffad79] cursor-pointer">Order &amp; Pay (ROI)</button>
         <button type="button" data-route="servicio-tecnico" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Servicio técnico</button>
-        <button type="button" data-route="ingenieria-fabricacion" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Ingeniería</button>
-        <button type="button" data-route="soluciones-transaccionales" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Pagos</button>
         <button type="button" data-route="equipos" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Equipos</button>
+        <button type="button" data-route="ingenieria-fabricacion" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Ingeniería</button>
         <button type="button" data-route="industrias" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Industrias</button>
         <button type="button" data-route="proyectos" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Proyectos</button>
         <button type="button" data-route="nosotros" class="nav-link text-left py-2.5 border-b border-white/10 text-[#eeeff1]/85 cursor-pointer">Nosotros</button>
@@ -242,11 +250,75 @@
       </div>
       <div class="power-lightbox__foot">
         <p id="lightbox-caption" class="text-xs sm:text-sm text-[#a7a7ad]"></p>
-        <div class="flex items-center gap-3 shrink-0">
-          <button id="lightbox-route-btn" type="button" class="power-cta text-xs">
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <button id="lightbox-quote-btn" type="button" class="power-cta text-xs">
+            Cotizar este equipo
+          </button>
+          <button id="lightbox-route-btn" type="button" class="power-editorial-link text-xs">
             Abrir ficha técnica
           </button>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Instant Quick-Quote Modal (1-Click Conversion From Any Page, Product, Vertical, ROI or Coverage Map) -->
+  <dialog id="quick-quote-dialog" closedby="any" class="power-quote-dialog" aria-labelledby="qq-title">
+    <div class="power-quote-dialog__inner">
+      <div class="power-quote-dialog__head">
+        <div>
+          <div id="qq-kicker" class="text-xs text-[#ffad79] font-semibold">Cotización técnica directa</div>
+          <h3 id="qq-title" class="power-heading text-2xl sm:text-3xl text-[#eeeff1] mt-0.5">Solicitá tu propuesta</h3>
+        </div>
+        <button id="qq-close" type="button" class="power-lightbox__close" aria-label="Cerrar solicitud de cotización">
+          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="power-quote-dialog__body">
+        <div id="qq-context-slot" class="mb-3"></div>
+        <form id="power-quick-quote-form" class="power-open-form power-open-form--compact">
+          <div class="power-open-form__full">
+            <span class="power-form-group-label">Línea de interés</span>
+            <div class="power-area-tabs" role="radiogroup" aria-label="Línea de interés">
+              <button type="button" role="radio" aria-checked="true" data-qq-area="Order & Pay (Gastronomía y Retail)" class="active">Order &amp; Pay</button>
+              <button type="button" role="radio" aria-checked="false" data-qq-area="Servicio Técnico y Continuidad Operativa">Servicio técnico</button>
+              <button type="button" role="radio" aria-checked="false" data-qq-area="Equipos Omega y Cajeros">Equipos y ATM</button>
+              <button type="button" role="radio" aria-checked="false" data-qq-area="Soluciones Ω (Banca / Identidad / Salud)">Soluciones Ω</button>
+              <button type="button" role="radio" aria-checked="false" data-qq-area="Ingeniería y Fabricación">Ingeniería</button>
+            </div>
+            <input id="qq-area" name="area" type="hidden" value="Order & Pay (Gastronomía y Retail)" />
+          </div>
+          <div>
+            <label for="qq-name">Nombre y empresa</label>
+            <input id="qq-name" name="name" type="text" required placeholder="Ej. Martín Ruiz — Cadena Norte" />
+          </div>
+          <div>
+            <label for="qq-email">Correo corporativo</label>
+            <input id="qq-email" name="email" type="email" required placeholder="nombre@empresa.com.ar" />
+          </div>
+          <div>
+            <label for="qq-phone">Teléfono o WhatsApp</label>
+            <input id="qq-phone" name="phone" type="tel" required placeholder="+54 9 11 ..." />
+          </div>
+          <div>
+            <label for="qq-city">Ciudad / Provincia</label>
+            <input id="qq-city" name="city" type="text" placeholder="CABA, Córdoba, Mendoza..." />
+          </div>
+          <div class="power-open-form__full">
+            <label for="qq-msg">Detalle de operación o volumen estimado</label>
+            <textarea id="qq-msg" name="message" rows="3" required placeholder="Cantidad de locales/equipos, modelo de interés o requerimiento de mantenimiento..."></textarea>
+          </div>
+          <div class="power-open-form__full power-chapter-actions pt-1">
+            <button type="submit" class="power-cta">Preparar solicitud ahora</button>
+            <a id="qq-direct-wa" href="https://wa.me/5491128252850?text=Hola%20POWER%2C%20quiero%20solicitar%20una%20cotizaci%C3%B3n%20t%C3%A9cnica." target="_blank" rel="noopener noreferrer" class="power-editorial-link">
+              <span>WhatsApp directo</span>
+            </a>
+          </div>
+        </form>
+        <div id="power-qq-receipt" class="power-form-receipt hidden"></div>
       </div>
     </div>
   </dialog>

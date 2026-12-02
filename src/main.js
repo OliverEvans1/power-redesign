@@ -2222,9 +2222,195 @@
     }
 
     // =========================================================================
-    // 3. COMPLETE POWER SITEMAP & CONTENT ARCHITECTURE (ALL 30 ROUTES)
+    // 3. COMPLETE POWER SITEMAP & CONTENT ARCHITECTURE
     // =========================================================================
+    const POWER_KPIS = [
+      { value: '+25', label: 'Años de trayectoria' },
+      { value: '+14.000', label: 'Equipos instalados' },
+      { value: '+2.500', label: 'Equipos bajo mantenimiento' },
+      { value: '+50', label: 'Técnicos especializados' }
+    ];
+
+    const POWER_PILLARS = [
+      {
+        title: 'Industria',
+        desc: 'Fabricación propia y personalización de hardware en planta productiva de Buenos Aires.',
+        route: 'ingenieria-fabricacion'
+      },
+      {
+        title: 'Ingeniería',
+        desc: 'Desarrollo mecánico, electrónica embebida e integración tecnológica con sistemas existentes.',
+        route: 'ingenieria-fabricacion'
+      },
+      {
+        title: 'Soluciones',
+        desc: 'Automatización, medios de pago, Order & Pay, biometría y autoservicio llave en mano.',
+        route: 'soluciones'
+      },
+      {
+        title: 'Servicio',
+        desc: 'Respaldo técnico nacional, +50 técnicos e ISO 9001 para garantizar continuidad operativa.',
+        route: 'servicio-tecnico'
+      }
+    ];
+
+    const POWER_VERTICALS = [
+      {
+        key: 'gastronomia',
+        title: 'Gastronomía y retail',
+        highlight: 'Order & Pay',
+        desc: 'Reducción de costos operativos, incremento del ticket promedio mediante venta sugerida y eliminación de filas en salón.',
+        primaryLabel: 'Calcular ROI Order & Pay',
+        primaryRoute: 'order-and-pay',
+        quoteArea: 'Order & Pay (Gastronomía y Retail)',
+        quoteItem: 'Order & Pay — Gastronomía y Retail'
+      },
+      {
+        key: 'banca',
+        title: 'Bancos y fintech',
+        highlight: 'Cajeros y sucursal digital',
+        desc: 'Cajeros automáticos GRG y Omega 5000D, emisión inmediata de tarjetas (Ω Dispenser), onboarding biométrico y automatización de sucursales.',
+        primaryLabel: 'Ver soluciones banca',
+        primaryRoute: 'lp-bancos-cajeros',
+        quoteArea: 'Equipos Omega y Cajeros',
+        quoteItem: 'Solución Bancos y Fintech'
+      },
+      {
+        key: 'identidad',
+        title: 'Identidad y seguridad',
+        highlight: 'Biometría y fronteras',
+        desc: 'Validación documental ICAO, reconocimiento facial, control migratorio (Ω-47-ABC), accesos (Ω Acceso) y operación en aeropuertos.',
+        primaryLabel: 'Ver Ω-47-ABC',
+        primaryRoute: 'solucion-omega-47-abc',
+        quoteArea: 'Soluciones Ω (Banca / Identidad / Salud)',
+        quoteItem: 'Identidad, Biometría y Aeropuertos'
+      },
+      {
+        key: 'salud',
+        title: 'Salud y organismos públicos',
+        highlight: 'Turnos y admisión',
+        desc: 'Gestión de turnos (Turnos Web), admisión biométrica hospitalaria (Ω Nosocomios), cabinas primarias y automatización de la atención.',
+        primaryLabel: 'Ver Ω Nosocomios',
+        primaryRoute: 'solucion-omega-nosocomios',
+        quoteArea: 'Soluciones Ω (Banca / Identidad / Salud)',
+        quoteItem: 'Salud y Organismos Públicos'
+      },
+      {
+        key: 'servicios',
+        title: 'Servicios tecnológicos',
+        highlight: 'Continuidad operativa',
+        desc: 'Mantenimiento multimarca en todo el país (+2.500 equipos activos), ingeniería a medida, fabricación e integración de hardware.',
+        primaryLabel: 'Ver servicio técnico',
+        primaryRoute: 'servicio-tecnico',
+        quoteArea: 'Servicio Técnico y Continuidad Operativa',
+        quoteItem: 'Servicios Tecnológicos y Mantenimiento ISO 9001'
+      }
+    ];
+
+    const ARG_COVERAGE_REGIONS = [
+      {
+        id: 'amba',
+        name: 'AMBA y CABA',
+        hub: 'Casa Central, Planta y Laboratorio',
+        cities: 'CABA, GBA Norte, Oeste y Sur, La Plata',
+        structure: 'Planta de fabricación propia, laboratorio electrónico, depósito central de repuestos y mesa Help Desk TITANIUM ISO 9001.',
+        response: 'Cobertura directa diaria con equipo propio',
+        scope: 'Instalaciones masivas, mantenimiento preventivo/correctivo y refurbishing en laboratorio.'
+      },
+      {
+        id: 'centro',
+        name: 'Región Centro',
+        hub: 'Nodos Córdoba, Rosario y Santa Fe',
+        cities: 'Córdoba, Rosario, Santa Fe, Paraná, Río Cuarto',
+        structure: 'Técnicos especializados en sitio para redes bancarias, retail, salud y terminales de autogestión.',
+        response: 'Atención programada y correctiva con trazabilidad TITANIUM',
+        scope: 'Parques de cajeros automáticos, terminales Omega, Order & Pay y sistemas de turnos.'
+      },
+      {
+        id: 'cuyo',
+        name: 'Región Cuyo',
+        hub: 'Nodo Mendoza y corredor andino',
+        cities: 'Mendoza, San Juan, San Luis, San Rafael',
+        structure: 'Cobertura técnica para sucursales financieras, comercio, pasos fronterizos y sector público.',
+        response: 'Despacho coordinado con repuesto verificado',
+        scope: 'Mantenimiento multimarca, calibración de periféricos y continuidad operativa 24/7.'
+      },
+      {
+        id: 'noa',
+        name: 'Noroeste (NOA)',
+        hub: 'Nodos Tucumán, Salta y Jujuy',
+        cities: 'San Miguel de Tucumán, Salta, San Salvador de Jujuy, Santiago del Estero, Catamarca',
+        structure: 'Rutas técnicas activas de Jujuy al centro del país para organismos públicos, banca y fronteras.',
+        response: 'Gestión centralizada ISO 9001 y soporte en campo',
+        scope: 'Terminales biométricas, control migratorio, cajeros y equipamiento transaccional.'
+      },
+      {
+        id: 'nea',
+        name: 'Noreste (NEA)',
+        hub: 'Nodos Corrientes, Chaco y Misiones',
+        cities: 'Corrientes, Resistencia, Posadas, Formosa, Puerto Iguazú',
+        structure: 'Soporte técnico regional para banca provincial, pasos fronterizos y redes de cobro.',
+        response: 'Intervención instrumental y seguimiento en TITANIUM',
+        scope: 'Mantenimiento preventivo y correctivo en redes distribuidas de alta criticidad.'
+      },
+      {
+        id: 'patagonia',
+        name: 'Patagonia',
+        hub: 'Nodos Neuquén, Bariloche y Ushuaia',
+        cities: 'Neuquén, Bahía Blanca, Bariloche, Comodoro Rivadavia, Río Gallegos, Ushuaia',
+        structure: 'Despliegue federal hasta Tierra del Fuego para energía, banca, aeropuertos y salud.',
+        response: 'Cobertura nacional garantizada de Jujuy a Ushuaia',
+        scope: 'Soporte en zonas críticas con logística dedicada de módulos y repuestos.'
+      }
+    ];
+
+    const FLAGSHIP_PRODUCT_SLUGS = new Set(['omega-1000', 'omega-3600', 'omega-5000d', 'omega-47', 'grg-h34']);
+    const PRODUCT_ROLE_TAGS = {
+      'omega-1000': 'Destacado · Order & Pay / Autoservicio',
+      'omega-3600': 'Destacado · Recaudación 24/7',
+      'omega-5000d': 'Destacado · Banca y Depósito',
+      'omega-47': 'Destacado · Identificación / Onboarding',
+      'grg-h34': 'Destacado · ATM Multifunción'
+    };
+
+    const SOLUTION_VERTICAL_MAP = {
+      'order-and-pay': 'gastronomia',
+      'cool-pay': 'gastronomia',
+      'omega-box': 'gastronomia',
+      'omega-dispenser': 'banca',
+      'omega-3600': 'banca',
+      'omega-47-identidad': 'banca',
+      'omega-47-abc': 'identidad',
+      'omega-acceso': 'identidad',
+      'omega-boarding': 'identidad',
+      'omega-identidad': 'identidad',
+      'omega-nosocomios': 'salud',
+      'omega-a4': 'salud',
+      'omega-1000': 'salud',
+      'totem-turnos': 'salud',
+      'sistema-clinicas': 'salud',
+      'linea-salud-accesos': 'salud',
+      'logistica-inteligente': 'servicios'
+    };
+
     const OMEGA_SOLUTIONS = [
+      {
+        slug: 'order-and-pay',
+        title: 'Order & Pay',
+        tag: 'Autoservicio para gastronomía y retail',
+        heroModel: 'omega_kiosk',
+        image: './assets/equipment/omega/omega-1000.webp',
+        scope: 'Cadenas gastronómicas, locales de comida rápida, cafeterías, patios de comidas y retail de alto tráfico.',
+        summary: 'Terminales de pedido y cobro autónomo que reducen costos operativos, eliminan filas e incrementan el ticket promedio con venta sugerida.',
+        operatoria: 'El cliente arma su pedido en pantalla táctil con sugerencias visuales de adicionales, abona con tarjeta, QR o billetera digital e imprime su ticket; la orden ingresa directo a cocina o despacho sin cuellos de botella en caja.',
+        benefits: [
+          'Incremento medible del ticket promedio mediante combos y venta sugerida en cada operación.',
+          'Eliminación de filas en horas pico y reasignación del personal hacia producción y entrega.',
+          'Hardware industrial Línea Omega respaldado por +50 técnicos en toda Argentina.',
+          'Integración directa con medios de pago EMV/NFC, QR y sistemas POS gastronómicos.'
+        ],
+        strategicValue: 'Transformar cada punto de venta en un canal más rentable con menor fricción operativa y continuidad técnica nacional garantizada.'
+      },
       {
         slug: 'omega-47-abc',
         title: 'Ω-47-ABC',
@@ -2826,198 +3012,256 @@
             side: 'right',
             model: `photo:${prod.slug}`,
             photoSlug: prod.slug,
-            contextLabel: `${prod.category} — ${prod.installFormat}`,
+            contextLabel: PRODUCT_ROLE_TAGS[prod.slug] || `${prod.category} — ${prod.installFormat}`,
             heading: prod.title,
             lead: `${prod.thesis}. ${prod.summary}`,
             specCallouts,
-            quoteCta: { label: `Cotizar ${prod.title}`, area: 'Equipos Omega y Cajeros', item: prod.title },
+            quickQuoteCta: { label: `Cotizar ${prod.title}`, area: 'Equipos Omega y Cajeros', item: prod.title },
+            pdfSlug: prod.slug,
             secondaryCta: { label: 'Volver a Equipos', route: 'equipos' },
             lightboxSlug: prod.slug
           },
-          { id: 'caracteristicas', label: 'Arquitectura', side: 'left', model: 'pcb_motherboard', heading: 'Electrónica e ingeniería orientada al servicio', lead: `${prod.configNote} Cableado estructurado, componentes industriales y módulos reemplazables en campo.` },
+          { id: 'caracteristicas', label: 'Arquitectura', side: 'left', model: 'pcb_motherboard', heading: 'Electrónica e ingeniería orientada a la continuidad', lead: `${prod.configNote} Cableado estructurado, componentes industriales y módulos reemplazables en campo por +50 técnicos en toda Argentina.` },
           { id: 'configuracion', label: 'Aplicación', side: 'right', model: 'thermal_printer', heading: prod.uses, lead: 'Admite lectores EMV/NFC, escáneres 2D, impresoras térmicas o A4, biometría y módulos de efectivo según el flujo operativo.' },
-          { id: 'documentacion', label: 'Ficha técnica', side: 'center', model: 'blueprint_board', dimScene: true, heading: 'Planos, especificaciones y soporte de integración', lead: 'La ficha corresponde a la línea publicada por POWER. Consultanos por la configuración vigente, planos mecánicos y disponibilidad.', quoteCta: { label: `Solicitar ficha de ${prod.title}`, area: 'Equipos Omega y Cajeros', item: prod.title }, relatedProducts: prod.slug }
+          { id: 'documentacion', label: 'Ficha técnica', side: 'center', model: 'blueprint_board', dimScene: true, heading: 'Especificaciones, ficha descargable e integración', lead: 'Descargá la ficha técnica del modelo o solicitá planos mecánicos, configuración vigente y cotización llave en mano.', quickQuoteCta: { label: `Cotizar ${prod.title}`, area: 'Equipos Omega y Cajeros', item: prod.title }, pdfSlug: prod.slug, relatedProducts: prod.slug }
         ]
       };
     }
 
-    const HOME_ROSTER_CLIENTS = [
-      { name: 'ANSES', sector: 'Sector público', outline: true },
-      { name: 'BBVA', sector: 'Banca', outline: false },
-      { name: 'Movistar', sector: 'Telecomunicaciones', outline: true },
-      { name: 'Allianz', sector: 'Seguros', outline: false },
-      { name: 'CEMIC', sector: 'Salud', outline: true },
-      { name: "Brink's", sector: 'Logística', outline: false },
-      { name: 'Cencosud', sector: 'Comercio', outline: false },
-      { name: 'Aerolíneas', sector: 'Transporte', outline: true },
-      { name: 'YPF', sector: 'Energía', outline: false }
-    ];
-
-    const HOME_FEATURED_OMEGA = ['omega-1000', 'omega-3600', 'omega-47', 'omega-5000m', 'omega-42'];
+    const HOME_LOGO_CLIENTS = POWER_CLIENTS.slice(0, 12);
+    const BANK_LOGO_CLIENTS = POWER_CLIENTS.filter(([f]) => ['BBVA.webp', 'banelco.webp', 'bancoProvincia.webp', 'bancoCiudad.webp', 'bancoPatagonia.webp', 'supervielle.webp', 'itau.webp', 'bancoColumbia.webp'].includes(f));
+    const HOME_FEATURED_OMEGA = ['omega-1000', 'omega-3600', 'omega-5000d', 'omega-47'];
 
     const MAIN_PAGES = {
-      // 1) HOME — Pure editorial presentation, clean routing, and 100% continuous particle transitions (3D CAD <-> Text <-> Real Photos)
+      // 1) HOME — Commercial Repositioning: why hire POWER (+25, +14.000, +2.500, +50), 4 pillars, real client logos, service continuity, 5 verticals & tiered hardware
       home: {
-        title: 'POWER — Tecnología en acción',
+        title: 'POWER — Diseñamos tecnología. Transformamos operaciones.',
         sections: [
           {
             id: 's0', label: 'Inicio', side: 'right', model: 'power_engine',
-            heading: 'POWER en acción.',
-            lead: 'Fabricamos terminales de autogestión Línea Omega, integramos sistemas de pago y brindamos servicio técnico multimarca en toda Argentina.',
-            cta: { label: 'Ver equipos Omega', route: 'equipos' },
-            secondaryLink: { label: 'Explorar soluciones Ω', route: 'soluciones' }
+            heroCommercial: true,
+            heading: 'Diseñamos tecnología. Transformamos operaciones.',
+            accentWord: 'Transformamos',
+            lead: 'Soluciones de autoservicio, automatización, medios de pago e identificación, respaldadas por ingeniería propia y servicio técnico especializado.',
+            heroKpis: POWER_KPIS,
+            quickQuoteCta: { label: 'Solicitar cotización', area: 'Consulta comercial', item: '' },
+            scrollSecondary: { label: 'Ver soluciones por industria', target: 'sec-verticales' }
           },
           {
-            id: 'fortalezas', label: 'Capacidades', side: 'right', model: 'server_rack',
-            heading: 'Tres capacidades. Una sola compañía.',
-            lead: 'Resolvemos el ciclo operativo completo: diseño e ingeniería propios, equipamiento transaccional y mantenimiento multimarca en todo el país.',
-            strengths: [
-              { title: 'Servicio técnico multimarca', desc: 'Instalación, reparación y mantenimiento preventivo ISO 9001 para equipos de distintos fabricantes y redes distribuidas.', route: 'servicio-tecnico' },
-              { title: 'Ingeniería y fabricación propia', desc: 'Diseñamos y fabricamos equipos a medida, adaptamos hardware e integramos electrónica y software en planta propia.', route: 'ingenieria-fabricacion' },
-              { title: 'Soluciones y Línea Omega', desc: 'Plataformas llave en mano de autogestión, recaudación, identificación y atención conectada para bancos, salud y Estado.', route: 'soluciones' }
-            ]
+            id: 'fortalezas', label: 'Por qué POWER', side: 'right', model: 'server_rack',
+            heading: 'Por qué contratar a POWER.',
+            accentWord: 'POWER.',
+            lead: 'No solo fabricamos terminales: integramos cuatro capacidades bajo un mismo techo para que tu operación escale sin fricción ni equipos fuera de servicio.',
+            fourPillars: POWER_PILLARS
           },
           {
             id: 'clientes', label: 'Clientes', side: 'center', model: 'text:CLIENTES|QUE|CONFÍAN.', textStage: true,
             heading: 'Clientes que confían.',
-            lead: 'Organizaciones de banca, salud, energía, transporte y sector público operan en toda Argentina con respaldo técnico de POWER.',
-            clientRoster: HOME_ROSTER_CLIENTS,
-            secondaryLink: { label: 'Conocer nuestra trayectoria', route: 'nosotros' }
+            lead: 'Bancos, energía, aerolíneas, salud, comercio y organismos públicos operan más de 14.000 equipos instalados en toda Argentina.',
+            homeLogos: HOME_LOGO_CLIENTS,
+            secondaryLink: { label: 'Ver los 33 clientes y trayectoria', route: 'nosotros' }
           },
           {
-            id: 'servicio', label: 'Servicio técnico', side: 'left', model: 'diagnostic_meter',
-            heading: 'Servicio técnico multimarca.',
-            lead: 'Instalamos, reparamos y mantenemos equipamiento tecnológico de múltiples fabricantes en toda Argentina con trazabilidad mediante Help Desk TITANIUM.',
-            facts: [
-              { value: '26 años', label: 'Trayectoria en Argentina' },
-              { value: 'ISO 9001', label: 'Procesos certificados' },
-              { value: 'Federal', label: 'Jujuy a Ushuaia' }
-            ],
-            cta: { label: 'Solicitar servicio técnico', route: 'contacto' },
-            secondaryLink: { label: 'Conocer servicio técnico', route: 'servicio-tecnico' }
+            id: 'servicio', label: 'Continuidad', side: 'left', model: 'diagnostic_meter',
+            heading: 'Continuidad operativa del negocio.',
+            accentWord: 'Continuidad',
+            lead: 'Nuestro mayor diferencial frente a importadores de terminales: infraestructura técnica propia en todo el país para que tus equipos nunca detengan la operación.',
+            serviceContrast: true,
+            showIsoStrip: true,
+            quickQuoteCta: { label: 'Cotizar cobertura técnica', area: 'Servicio Técnico y Continuidad Operativa', item: 'Plan de Continuidad Operativa' },
+            secondaryLink: { label: 'Ver mapa de cobertura nacional', route: 'servicio-tecnico' }
           },
           {
-            id: 'ingenieria', label: 'Ingeniería', side: 'right', model: 'robot_arm',
-            heading: 'Diseño y fabricación propios.',
-            lead: 'Desarrollamos equipos para operaciones reales. Partimos de un diseño nuevo o adaptamos el hardware que ya utilizás.',
-            storyList: [
-              'Diseño industrial, CAD 3D y electrónica embebida',
-              'Fabricación metalmecánica e integración de periféricos',
-              'Modernización de parques y equipos existentes'
-            ],
-            cta: { label: 'Consultar un desarrollo', route: 'contacto' },
-            secondaryLink: { label: 'Conocer ingeniería', route: 'ingenieria-fabricacion' }
+            id: 'verticales', label: 'Soluciones', side: 'center', model: 'pos_terminal', dimScene: true,
+            heading: 'Soluciones por industria, no solo máquinas.',
+            accentWord: 'Soluciones',
+            lead: 'Cada implementación parte del resultado operativo que necesitás: mayor ticket, menos filas, seguridad biométrica o disponibilidad 24/7.',
+            verticalsList: POWER_VERTICALS
           },
           {
-            id: 'transaccional', label: 'Pagos', side: 'left', model: 'pos_terminal',
-            heading: 'Pagos, efectivo y autogestión.',
-            lead: 'Combinamos terminales, medios de pago EMV/NFC, validación de efectivo y software para simplificar operaciones presenciales.',
-            inlineMeta: ['Terminales', 'Medios de pago', 'Efectivo', 'Integración'],
-            cta: { label: 'Explorar soluciones Ω', route: 'soluciones' },
-            secondaryLink: { label: 'Ver soluciones transaccionales', route: 'soluciones-transaccionales' }
-          },
-          {
-            id: 'equipos', label: 'Equipos Omega', side: 'right', model: 'photo:omega-1000', photoSlug: 'omega-1000',
-            heading: 'Línea Omega',
-            lead: 'Terminales de autogestión, identificación y recaudación diseñadas para operación intensiva.',
+            id: 'equipos', label: 'Destacados', side: 'right', model: 'photo:omega-1000', photoSlug: 'omega-1000',
+            heading: 'Equipos destacados',
+            lead: 'Cuatro plataformas prioritarias de fabricación e integración POWER para retail, recaudación, banca e identificación.',
             homePhotoShowcase: HOME_FEATURED_OMEGA
           },
           {
-            id: 'proyectos', label: 'Proyectos', side: 'left', model: 'omega_box',
-            heading: 'De la necesidad a la implementación.',
-            lead: 'Relevamos la operación, validamos piloto en laboratorio, fabricamos los equipos y acompañamos la puesta en marcha nacional.',
-            cta: { label: 'Contanos tu proyecto', route: 'contacto' },
-            secondaryLink: { label: 'Cómo abordamos cada proyecto', route: 'proyectos' }
+            id: 'order-pay', label: 'Order & Pay', side: 'left', model: 'omega_kiosk',
+            heading: 'Order & Pay para gastronomía y retail.',
+            accentWord: 'Order',
+            lead: 'Reducí costos operativos, eliminá filas en horas pico e incrementá el ticket promedio con terminales de pedido y cobro respaldadas en toda Argentina.',
+            storyList: [
+              'Incremento del ticket promedio mediante combos y venta sugerida en pantalla',
+              'Menos filas en salón y reasignación de cajeros a cocina y despacho',
+              'Hardware industrial propio + soporte nacional con +50 técnicos'
+            ],
+            cta: { label: 'Calcular ROI de tu local', route: 'order-and-pay' },
+            quickQuoteSecondary: { label: 'Cotizar Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay' }
           },
           {
-            id: 's5', label: 'Contacto', side: 'center', model: 'argentina_network',
-            heading: 'Contanos qué necesitás.',
-            lead: 'Atención directa con ingeniería, servicio técnico y cuentas corporativas desde Buenos Aires hacia todo el país.',
-            cta: { label: 'Ir al formulario', route: 'contacto' },
+            id: 's5', label: 'Cobertura', side: 'center', model: 'argentina_network',
+            heading: 'Cobertura técnica de Jujuy a Ushuaia.',
+            accentWord: 'Ushuaia.',
+            lead: '+50 técnicos especializados y +2.500 equipos bajo mantenimiento activo con gestión Help Desk TITANIUM y certificación ISO 9001 vigente.',
+            quickQuoteCta: { label: 'Solicitar cotización ahora', area: 'Consulta comercial', item: '' },
+            secondaryLink: { label: 'Ir al contacto completo', route: 'contacto' },
             showOffices: true
           }
         ]
       },
 
-      // 3) SERVICIO TÉCNICO
-      'servicio-tecnico': {
-        title: 'Servicio Técnico Nacional ISO 9001 | POWER',
+      // 2) ORDER & PAY + INTERACTIVE ROI CALCULATOR
+      'order-and-pay': {
+        title: 'Order & Pay para Gastronomía y Retail — Calculadora ROI | POWER',
         sections: [
-          { id: 's0', label: 'Servicio', side: 'right', model: 'diagnostic_meter', heading: 'Servicio técnico multimarca.', lead: 'Instalamos, reparamos y mantenemos infraestructura crítica con diagnóstico instrumental, laboratorios propios y gestión mediante Help Desk TITANIUM.', cta: { label: 'Consultar por mi equipo', route: 'contacto' } },
-          { id: 's1', label: 'Operación', side: 'left', model: 'open_cabinet', heading: 'Preventivo, correctivo y laboratorio.', lead: 'Intervenimos cajeros, terminales transaccionales, equipos Omega y equipamiento electromecánico de distintos fabricantes con protocolos estandarizados.' },
-          { id: 's2', label: 'Cobertura', side: 'center', model: 'argentina_network', heading: 'Cobertura técnica de Jujuy a Ushuaia.', lead: 'Nodos operativos y rutas técnicas activas desde el norte argentino hasta Buenos Aires, Córdoba, Mendoza, Bariloche y Tierra del Fuego.', showCities: true },
           {
-            id: 's3', label: 'Campo', side: 'right', model: 'toolkit_case',
+            id: 's0', label: 'Order & Pay', side: 'right', model: 'photo:omega-1000', photoSlug: 'omega-1000',
+            contextLabel: 'Gastronomía y retail — Solución destacada',
+            heading: 'Order & Pay que aumenta tu ticket y elimina filas.',
+            accentWord: 'ticket',
+            lead: 'Terminales de autoservicio de fabricación propia integradas con tarjetas, QR y tu sistema POS. Pensadas para alto tráfico diario y respaldo técnico nacional.',
+            storyList: [
+              'Suba del ticket promedio con venta sugerida visual en cada pedido',
+              'Reducción de tiempos de espera y menor costo operativo por caja',
+              'Integración EMV/NFC, QR, impresión térmica 80 mm y respaldo ISO 9001'
+            ],
+            scrollCta: { label: 'Calcular ROI ahora', target: 'sec-roi' },
+            quickQuoteSecondary: { label: 'Cotizar Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay' }
+          },
+          {
+            id: 'roi', label: 'Calculadora ROI', side: 'center', model: 'pos_terminal', dimScene: true,
+            heading: 'Calculá el retorno de inversión para tu operación.',
+            accentWord: 'retorno',
+            lead: 'Ajustá locales, pedidos diarios y ticket promedio para estimar facturación incremental, ahorro operativo y payback orientativo.',
+            roiCalculator: true
+          },
+          {
+            id: 'respaldo', label: 'Continuidad', side: 'left', model: 'diagnostic_meter',
+            heading: 'Un kiosco parado en hora pico cuesta ventas.',
+            accentWord: 'ventas.',
+            lead: 'A diferencia de terminales importadas sin soporte local, POWER fabrica, integra y mantiene tu parque con +50 técnicos y stock de repuestos en Argentina.',
+            serviceContrast: true,
+            showIsoStrip: true,
+            quickQuoteCta: { label: 'Solicitar propuesta Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay + Soporte Nacional' }
+          },
+          {
+            id: 's5', label: 'Contacto', side: 'center', model: 'argentina_network',
+            heading: 'Desplegá Order & Pay en tus locales.',
+            accentWord: 'locales.',
+            lead: 'Validamos integración con tu POS actual, configuramos un piloto operativo y acompañamos la instalación en todo el país.',
+            quickQuoteCta: { label: 'Hablar con un especialista', area: 'Order & Pay (Gastronomía y Retail)', item: 'Piloto Order & Pay' },
+            showOffices: true
+          }
+        ]
+      },
+
+      // 3) SERVICIO TÉCNICO — CONTINUIDAD OPERATIVA & MAPA NACIONAL
+      'servicio-tecnico': {
+        title: 'Servicio Técnico Nacional ISO 9001 — Continuidad Operativa | POWER',
+        sections: [
+          {
+            id: 's0', label: 'Continuidad', side: 'right', model: 'diagnostic_meter',
+            heading: 'Continuidad operativa del negocio.',
+            accentWord: 'Continuidad',
+            lead: 'Comprar un equipo económico que queda fuera de servicio termina siendo más caro. Respaldamos +2.500 equipos activos con +50 técnicos especializados y Help Desk TITANIUM.',
+            heroKpis: [
+              { value: '+2.500', label: 'Equipos bajo mantenimiento' },
+              { value: '+50', label: 'Técnicos especializados' },
+              { value: 'ISO 9001', label: 'Certificación vigente' },
+              { value: 'Federal', label: 'Jujuy a Ushuaia' }
+            ],
+            quickQuoteCta: { label: 'Cotizar plan de mantenimiento', area: 'Servicio Técnico y Continuidad Operativa', item: 'Cobertura técnica nacional' },
+            scrollSecondary: { label: 'Explorar mapa de cobertura', target: 'sec-cobertura' }
+          },
+          {
+            id: 'contraste', label: 'Diferencial', side: 'left', model: 'open_cabinet',
+            heading: 'Por qué elegir respaldo nacional frente a importadores.',
+            accentWord: 'respaldo',
+            lead: 'Intervenimos cajeros, terminales transaccionales, equipos Omega y hardware multimarca con diagnóstico instrumental, laboratorios propios y stock local.',
+            serviceContrast: true,
+            showIsoStrip: true
+          },
+          {
+            id: 'cobertura', label: 'Mapa nacional', side: 'center', model: 'argentina_network', dimScene: true,
+            heading: 'Mapa de cobertura técnica nacional.',
+            accentWord: 'cobertura',
+            lead: 'Seleccioná una región para consultar nodos activos, estructura de atención y modalidad de soporte Help Desk TITANIUM.',
+            argentinaCoverageMap: true
+          },
+          {
+            id: 's3', label: 'Primera visita', side: 'right', model: 'toolkit_case',
             heading: 'Soporte en campo preparado para resolver en primera visita.',
             lead: 'Registro en Help Desk TITANIUM, diagnóstico remoto, despacho con repuesto verificado y cierre auditado en sitio.',
             storyList: [
               'Trazabilidad completa de incidentes y SLA en Help Desk TITANIUM',
               'Despacho técnico con instrumental calibrado y repuestos verificados',
-              'Reemplazo modular en primera visita y cierre auditado en sitio'
+              'Refurbishing en laboratorio propio y mantenimiento preventivo programado'
             ]
           },
-          { id: 's4', label: 'Telemetría', side: 'left', model: 'industrial_tablet', heading: 'Monitoreo preventivo y stock de respaldo.', lead: 'Seguimiento proactivo de incidentes, refurbishing en laboratorio y contratos de mantenimiento adaptados a cada parque.' },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'satellite_dish', heading: 'Activá el respaldo técnico de POWER.', lead: 'Dimensionamos el esquema de mantenimiento según tu parque de equipos, distribución geográfica y criticidad operativa.', cta: { label: 'Solicitar soporte', route: 'contacto' }, showOffices: true }
+          {
+            id: 's5', label: 'Contacto', side: 'center', model: 'satellite_dish',
+            heading: 'Protegé la disponibilidad de tu parque.',
+            lead: 'Dimensionamos el esquema de continuidad operativa según tu cantidad de equipos, dispersión geográfica y criticidad.',
+            quickQuoteCta: { label: 'Solicitar propuesta técnica', area: 'Servicio Técnico y Continuidad Operativa', item: 'Plan de Continuidad Operativa' },
+            showOffices: true
+          }
         ]
       },
 
       // 4) INGENIERÍA Y FABRICACIÓN
       'ingenieria-fabricacion': {
-        title: 'Ingeniería y Fabricación Propia | POWER',
+        title: 'Industria, Ingeniería y Fabricación Propia | POWER',
         sections: [
-          { id: 's0', label: 'Ingeniería', side: 'right', model: 'robot_arm', heading: 'De una necesidad a una solución real.', lead: 'Unimos ingeniería mecánica, electrónica embebida y producción metalmecánica en nuestra planta de Buenos Aires.', cta: { label: 'Conversar sobre un desarrollo', route: 'contacto' } },
-          { id: 's1', label: 'Mecánica', side: 'left', model: 'exploded_gearbox', heading: 'Precisión en cada conjunto y mecanismo.', lead: 'Modelado CAD 3D, análisis térmico y estructural, diseño de gabinetes de seguridad y ergonomía para uso público intensivo.' },
+          { id: 's0', label: 'Industria', side: 'right', model: 'robot_arm', heading: 'Industria e ingeniería bajo un mismo techo.', accentWord: 'ingeniería', lead: 'Fabricación propia en Buenos Aires, personalización mecánica, electrónica embebida e integración de hardware para operaciones reales.', quickQuoteCta: { label: 'Consultar un desarrollo', area: 'Ingeniería y Fabricación', item: 'Desarrollo e integración a medida' } },
+          { id: 's1', label: 'Mecánica', side: 'left', model: 'exploded_gearbox', heading: 'Precisión en cada conjunto y mecanismo.', lead: 'Modelado CAD 3D, análisis térmico y estructural, gabinetes antivandálicos y ergonomía pensada para uso intensivo y mantenimiento rápido.' },
           {
             id: 's2', label: 'Manufactura', side: 'right', model: 'cnc_spindle',
             heading: 'Mecanizado industrial y ensamble seriado.',
-            lead: 'Controlamos tolerancias, terminaciones y calidad directamente en nuestra planta productiva.',
+            lead: 'Controlamos tolerancias, terminaciones y calidad ISO 9001 directamente en nuestra planta productiva.',
             storyList: [
               'Mecanizado CNC y metalmecánica con tolerancias industriales',
               'Arquitectura modular con cableado estructurado y acceso frontal',
               'Ensamble seriado y pruebas funcionales antes del despacho'
-            ]
+            ],
+            showIsoStrip: true
           },
-          { id: 's3', label: 'Electrónica', side: 'left', model: 'pcb_motherboard', heading: 'Placas, controladores e interfaces durables.', lead: 'Diseño de hardware, cableado estructurado, integración de periféricos transaccionales y pantallas de alto brillo.' },
-          { id: 's4', label: 'Brief', side: 'right', model: 'blueprint_board', heading: 'Especificación clara desde el día uno.', lead: 'Definimos entorno de uso, volumen de producción, certificaciones requeridas y mantenibilidad en campo.' },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Traé tu requerimiento de ingeniería.', lead: 'Evaluamos factibilidad técnica y te devolvemos una hoja de ruta concreta.', cta: { label: 'Enviar brief técnico', route: 'contacto' }, showOffices: true }
+          { id: 's3', label: 'Electrónica', side: 'left', model: 'pcb_motherboard', heading: 'Placas, controladores e interfaces durables.', lead: 'Diseño de hardware, cableado estructurado, integración de periféricos transaccionales y pantallas táctiles de alto brillo.' },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Traé tu requerimiento de ingeniería.', lead: 'Evaluamos factibilidad técnica y te devolvemos una hoja de ruta concreta.', quickQuoteCta: { label: 'Enviar brief técnico', area: 'Ingeniería y Fabricación', item: 'Brief de ingeniería' }, showOffices: true }
         ]
       },
 
       // 5) SOLUCIONES TRANSACCIONALES
       'soluciones-transaccionales': {
-        title: 'Soluciones Transaccionales y Efectivo | POWER',
+        title: 'Soluciones Transaccionales, Order & Pay y Efectivo | POWER',
         sections: [
-          { id: 's0', label: 'Terminal POS', side: 'right', model: 'pos_terminal', heading: 'Cada transacción, más simple.', lead: 'Terminales transaccionales, cajeros automáticos, validación de billetes y kioscos autónomos diseñados para operación continua.', cta: { label: 'Explorar una solución', route: 'contacto' }, secondaryAction: { label: 'Probar impulso NFC' } },
-          { id: 's1', label: 'Tarjeta EMV', side: 'left', model: 'emv_card', heading: 'Chip EMV, Contactless NFC y QR.', lead: 'Integración directa con redes de tarjetas, billeteras digitales y sistemas de facturación en el punto de cobro.' },
-          { id: 's2', label: 'Autogestión', side: 'right', model: 'omega_kiosk', heading: 'Kioscos que amplían tu atención.', lead: 'Experiencias guiadas paso a paso para cobro de servicios, depósitos, turnos y emisión de comprobantes.' },
+          { id: 's0', label: 'Transaccional', side: 'right', model: 'pos_terminal', heading: 'Pagos, efectivo y Order & Pay integrados.', accentWord: 'integrados.', lead: 'Terminales de autoservicio, cajeros automáticos, validación de billetes y cobro sin filas diseñados para operación continua.', cta: { label: 'Calcular ROI Order & Pay', route: 'order-and-pay' }, quickQuoteSecondary: { label: 'Solicitar cotización', area: 'Order & Pay (Gastronomía y Retail)', item: 'Solución Transaccional' } },
+          { id: 's1', label: 'Tarjeta EMV', side: 'left', model: 'emv_card', heading: 'Chip EMV, Contactless NFC y QR.', lead: 'Integración directa con redes de tarjetas, billeteras digitales y sistemas de facturación o POS en el punto de cobro.' },
+          { id: 's2', label: 'Autogestión', side: 'right', model: 'omega_kiosk', heading: 'Kioscos que amplían tu atención y tu ticket.', lead: 'Experiencias guiadas paso a paso para Order & Pay, cobro de servicios, depósitos, turnos y emisión de comprobantes.' },
           { id: 's3', label: 'Impresión', side: 'left', model: 'thermal_printer', heading: 'Emisión instantánea de comprobantes.', lead: 'Impresoras térmicas de 80 mm e impresoras A4 preparadas para jornadas de miles de operaciones.' },
-          { id: 's4', label: 'Periféricos', side: 'right', model: 'barcode_scanner', heading: 'Escáneres 2D, biometría y puestos integrados.', lead: 'Armamos el puesto transaccional exacto con periféricos homogéneos y soporte técnico unificado.', secondaryLink: { label: 'Explorar Equipos Omega', route: 'equipos' } },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Escalá tu red transaccional con POWER.', lead: 'Te asesoramos en hardware, integración y despliegue nacional.', cta: { label: 'Solicitar propuesta', route: 'contacto' }, showOffices: true }
+          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Escalá tu red transaccional con POWER.', lead: 'Te asesoramos en hardware, integración y despliegue nacional con soporte ISO 9001.', quickQuoteCta: { label: 'Solicitar propuesta', area: 'Equipos Omega y Cajeros', item: 'Red transaccional' }, showOffices: true }
         ]
       },
 
-      // 6) EQUIPOS
+      // 6) EQUIPOS — TIERED SHOWCASE WITH DIRECT QUOTE & PDF DOWNLOAD
       equipos: {
-        title: 'Catálogo de Equipos — Línea Omega y Cajeros | POWER',
+        title: 'Catálogo de Equipos — Destacados, Línea Omega y Cajeros | POWER',
         sections: [
-          { id: 's0', label: 'Catálogo', side: 'right', model: 'omega_lineup', heading: 'Equipos diseñados para durar en campo.', lead: 'Línea Omega de autogestión, recaudación e identificación junto a nuestra familia de cajeros automáticos GRG y Cajero Express.', secondaryLink: { label: 'Ver portafolio de soluciones', route: 'soluciones' } },
-          { id: 's1', label: '15 Modelos', side: 'center', model: 'photo:omega-1000', photoSlug: 'omega-1000', heading: 'Línea Omega y Cajeros', lead: 'Seleccioná un modelo para inspeccionar su formato y especificaciones.', equiposStage: true },
-          { id: 's2', label: 'Periféricos', side: 'left', model: 'barcode_scanner', heading: 'Chasis base más periféricos industriales.', lead: 'Combiná escáneres 2D, lectores biométricos, validadores de billetes, escáneres de cheques y módulos EMV/NFC.' },
-          { id: 's3', label: 'Impresión', side: 'right', model: 'thermal_printer', heading: 'Componentes para miles de ciclos diarios.', lead: 'Evaluamos tránsito diario, espacio físico, manejo de efectivo y tipo de documento a emitir.' },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Pedí una recomendación técnica.', lead: 'Recibí comparativa de modelos vigentes y propuesta llave en mano.', cta: { label: 'Consultar equipos', route: 'contacto' }, showOffices: true }
+          { id: 's0', label: 'Catálogo', side: 'right', model: 'omega_lineup', heading: 'Hardware industrial respaldado en campo.', accentWord: 'respaldado', lead: 'Priorizamos nuestros equipos de mayor demanda — Order & Pay, recaudación blindada, banca y onboarding — junto al catálogo completo de 15 modelos.', scrollCta: { label: 'Explorar modelos destacados', target: 'sec-s1' }, quickQuoteSecondary: { label: 'Pedir recomendación técnica', area: 'Equipos Omega y Cajeros', item: 'Asesoramiento de catálogo' } },
+          { id: 's1', label: '15 Modelos', side: 'center', model: 'photo:omega-1000', photoSlug: 'omega-1000', heading: 'Línea Omega y Cajeros', lead: 'Filtrá por destacados o categoría, descargá la ficha PDF o solicitá cotización directa.', equiposStage: true },
+          { id: 's2', label: 'Periféricos', side: 'left', model: 'barcode_scanner', heading: 'Chasis industrial más periféricos homologados.', lead: 'Combiná escáneres 2D, lectores biométricos, validadores de billetes, escáneres de cheques y módulos EMV/NFC.' },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Pedí una recomendación técnica para tu operación.', lead: 'Recibí comparativa de modelos vigentes, fichas PDF y propuesta llave en mano.', quickQuoteCta: { label: 'Solicitar cotización', area: 'Equipos Omega y Cajeros', item: 'Comparativa de equipos' }, showOffices: true }
         ]
       },
 
-      // 7) INDUSTRIAS
+      // 7) INDUSTRIAS — 5 VERTICALS
       industrias: {
-        title: 'Industrias | POWER',
+        title: 'Soluciones por Industria | POWER Argentina',
         sections: [
-          { id: 's0', label: 'Industrias', side: 'right', model: 'server_rack', heading: 'Infraestructura adaptada a cada sector.', lead: 'Adecuamos hardware, integración de software y soporte de campo a las exigencias regulatorias de cada industria.' },
-          { id: 's1', label: 'Salud', side: 'left', model: 'omega_health_booth', heading: 'Hospitales y cabinas de salud.', lead: 'Admisión biométrica de pacientes con Ω Nosocomios y medición de parámetros vitales con Ω-1000.' },
-          { id: 's2', label: 'Fronteras', side: 'right', model: 'biometric_scanner', heading: 'Control migratorio y seguridad física.', lead: 'Lectura ICAO, reconocimiento facial, validación de boarding pass y control de acceso con visión artificial.' },
-          { id: 's3', label: 'Logística', side: 'left', model: 'omega_box', heading: 'Lockers inteligentes 24/7.', lead: 'Redes de casilleros Ω-BOX para documentación oficial, insumos, paquetería y comercio electrónico.' },
-          { id: 's4', label: 'Banca', side: 'right', model: 'cash_vault', heading: 'Banca, recaudación y tarjetas.', lead: 'Terminales blindados de efectivo Omega 3600 / 5000M, dispensación inmediata Ω Dispenser y soporte ISO 9001.' },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'satellite_dish', heading: 'Hablemos de tu industria.', lead: 'Compartinos el contexto de tu operación para evaluar la configuración adecuada.', cta: { label: 'Contactar especialista', route: 'contacto' }, showOffices: true }
+          { id: 's0', label: 'Verticales', side: 'center', model: 'server_rack', dimScene: true, heading: 'Cinco verticales. Soluciones listas para operar.', accentWord: 'Soluciones', lead: 'Organizamos tecnología, ingeniería propia y servicio nacional alrededor de los resultados concretos de cada sector.', verticalsList: POWER_VERTICALS },
+          { id: 's1', label: 'Gastronomía', side: 'right', model: 'omega_kiosk', heading: 'Gastronomía y retail con Order & Pay.', accentWord: 'Order', lead: 'Eliminá filas, reducí costos de caja e incrementá el ticket promedio con venta sugerida en cada pedido.', cta: { label: 'Abrir calculadora ROI', route: 'order-and-pay' }, quickQuoteSecondary: { label: 'Cotizar Order & Pay', area: 'Order & Pay (Gastronomía y Retail)', item: 'Order & Pay' } },
+          { id: 's2', label: 'Banca', side: 'left', model: 'cash_vault', heading: 'Bancos y fintech: cajeros, tarjetas y onboarding.', accentWord: 'fintech:', lead: 'Cajeros automáticos GRG y Omega 5000D, emisión instantánea Ω Dispenser, onboarding biométrico y soporte nacional ISO 9001.', cta: { label: 'Ver propuesta banca', route: 'lp-bancos-cajeros' } },
+          { id: 's3', label: 'Identidad', side: 'right', model: 'biometric_scanner', heading: 'Identidad, seguridad y aeropuertos.', accentWord: 'aeropuertos.', lead: 'Lectura ICAO, biometría facial, e-gates migratorios Ω-47-ABC, validación de boarding pass y control de acceso.', secondaryLink: { label: 'Ver Ω-47-ABC', route: 'solucion-omega-47-abc' } },
+          { id: 's4', label: 'Salud', side: 'left', model: 'omega_health_booth', heading: 'Salud y organismos públicos.', accentWord: 'públicos.', lead: 'Gestión de turnos Turnos Web, admisión biométrica Ω Nosocomios, cabinas primarias Ω-1000 y emisión A4.', secondaryLink: { label: 'Ver Ω Nosocomios', route: 'solucion-omega-nosocomios' } },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'satellite_dish', heading: 'Evaluemos la solución para tu sector.', lead: 'Compartinos el contexto de tu operación para dimensionar equipamiento, integración y respaldo nacional.', quickQuoteCta: { label: 'Solicitar propuesta', area: 'Consulta comercial', item: 'Evaluación por industria' }, showOffices: true }
         ]
       },
 
@@ -3025,35 +3269,22 @@
       proyectos: {
         title: 'Proyectos Llave en Mano | POWER',
         sections: [
-          { id: 's0', label: 'Proyectos', side: 'right', model: 'toolkit_case', heading: 'Del requerimiento al despliegue nacional.', lead: 'Ejecutamos proyectos integrales con control de ingeniería, fabricación, logística y puesta en marcha.' },
-          { id: 's1', label: 'Método', side: 'left', model: 'blueprint_board', heading: 'Planificación técnica verificable.', lead: 'Relevamiento de sitios, alcance cerrado, validación de integración y cronograma por etapas.' },
+          { id: 's0', label: 'Proyectos', side: 'right', model: 'toolkit_case', heading: 'Del requerimiento al despliegue nacional.', accentWord: 'despliegue', lead: 'Ejecutamos proyectos integrales con control de ingeniería, fabricación en planta propia, logística y puesta en marcha con +50 técnicos.', quickQuoteCta: { label: 'Presentar proyecto', area: 'Ingeniería y Fabricación', item: 'Proyecto llave en mano' } },
+          { id: 's1', label: 'Método', side: 'left', model: 'blueprint_board', heading: 'Planificación técnica verificable.', lead: 'Relevamiento de sitios, alcance cerrado, piloto en laboratorio, validación de integración y cronograma por etapas.' },
           { id: 's2', label: 'Piloto', side: 'right', model: 'oscilloscope_bench', heading: 'Validación en laboratorio antes de escalar.', lead: 'Pruebas de periféricos, conectividad con sistemas existentes y estrés operativo antes del despliegue masivo.' },
-          { id: 's3', label: 'Producción', side: 'left', model: 'robot_arm', heading: 'Capacidad fabril para series y grandes redes.', lead: 'Control directo de calidad, tiempos de entrega y disponibilidad de repuestos.' },
-          { id: 's4', label: 'Despliegue', side: 'center', model: 'argentina_network', heading: 'Instalación en todo el país.', lead: 'Logística dedicada y técnicos propios hasta dejar cada sitio operando.', showCities: true },
-          {
-            id: 'casos', label: 'Enfoque', side: 'right', model: 'project_crate',
-            heading: 'Del diseño al despliegue en campo.',
-            lead: 'Cada implementación combina ingeniería propia, logística dedicada y soporte técnico continuo sin interrumpir la atención.',
-            storyList: [
-              'Despliegue de terminales en redes de atención con piloto operativo previo',
-              'Arquitectura modular e integración interna para servicio rápido en campo',
-              'Mantenimiento preventivo, correctivo y trazabilidad de SLA a nivel nacional'
-            ]
-          },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Armemos el plan de tu proyecto.', lead: 'Coordiná una sesión técnica con nuestro equipo de proyecto.', cta: { label: 'Presentar proyecto', route: 'contacto' }, showOffices: true }
+          { id: 's3', label: 'Cobertura', side: 'center', model: 'argentina_network', dimScene: true, heading: 'Despliegue y soporte en todo el país.', lead: 'Logística dedicada y técnicos propios desde Buenos Aires hasta Jujuy, Córdoba, Mendoza, Neuquén y Ushuaia.', argentinaCoverageMap: true },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Armemos el plan de tu proyecto.', lead: 'Coordiná una sesión técnica con nuestro equipo de ingeniería y operaciones.', quickQuoteCta: { label: 'Solicitar reunión técnica', area: 'Ingeniería y Fabricación', item: 'Sesión técnica de proyecto' }, showOffices: true }
         ]
       },
 
       // 9) NOSOTROS
       nosotros: {
-        title: 'Nosotros — 26 Años de POWER | Argentina',
+        title: 'Nosotros — +25 Años de POWER | Argentina',
         sections: [
-          { id: 's0', label: '26 Años', side: 'right', model: 'timeline_totem', heading: '26 años construyendo tecnología que responde.', lead: 'Más de dos décadas en ingeniería, fabricación de terminales de autoservicio, soluciones transaccionales y soporte técnico nacional.' },
-          { id: 's1', label: 'Núcleo', side: 'left', model: 'power_engine', heading: 'Ingeniería, planta y servicio bajo un mismo techo.', lead: 'Equipo multidisciplinario, planta productiva en Buenos Aires y red técnica certificada ISO 9001 en todo el país.' },
-          { id: 's2', label: 'Laboratorio', side: 'right', model: 'oscilloscope_bench', heading: 'Rigor técnico y continuidad operativa.', lead: 'Acompañamos cada despliegue con mantenimiento preventivo, trazabilidad en TITANIUM y soporte en campo.' },
-          { id: 's3', label: 'Clientes', side: 'center', model: 'plates_wall', dimScene: true, heading: 'Organizaciones que confían en POWER.', lead: 'Colaboramos con entidades financieras, organismos públicos y empresas líderes de toda Argentina.', clientWall: true },
-          { id: 's4', label: 'Cobertura', side: 'center', model: 'argentina_network', heading: 'Operación activa en toda Argentina.', lead: 'Acompañamos el crecimiento de cada cliente en todo el territorio nacional.', showCities: true },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Conocé nuestra planta y equipo.', lead: 'Te invitamos a conversar sobre tu próximo desafío tecnológico.', cta: { label: 'Contactar a POWER', route: 'contacto' }, showOffices: true }
+          { id: 's0', label: '+25 Años', side: 'right', model: 'timeline_totem', heading: '+25 años transformando operaciones en Argentina.', accentWord: 'transformando', lead: 'Integramos industria propia, ingeniería, soluciones de autoservicio y una red nacional de +50 técnicos certificados ISO 9001.', heroKpis: POWER_KPIS },
+          { id: 's1', label: 'Capacidades', side: 'left', model: 'power_engine', heading: 'Cuatro capacidades bajo un mismo techo.', lead: 'Planta productiva en Buenos Aires, laboratorio propio y Help Desk TITANIUM operando en todo el territorio.', fourPillars: POWER_PILLARS, showIsoStrip: true },
+          { id: 's3', label: '33 Clientes', side: 'center', model: 'plates_wall', dimScene: true, heading: 'Organizaciones que confían en POWER.', lead: 'Más de 14.000 equipos instalados en entidades financieras, organismos públicos, salud, energía y empresas líderes de Argentina.', clientWall: true },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: 'Conocé nuestra planta y equipo.', lead: 'Te invitamos a conversar sobre tu próximo despliegue tecnológico o esquema de continuidad operativa.', quickQuoteCta: { label: 'Contactar a POWER', area: 'Consulta comercial', item: 'Reunión institucional' }, showOffices: true }
         ]
       },
 
@@ -3068,10 +3299,11 @@
             model: 'support_headset',
             heading: 'Iniciá una conversación técnica con POWER.',
             accentWord: 'técnica',
-            lead: 'Atención directa con el equipo correspondiente: Servicio Técnico ISO 9001, Ingeniería, Equipos Omega, Cajeros o Soluciones Ω.',
+            lead: 'Atención directa con el equipo correspondiente: Order & Pay, Servicio Técnico ISO 9001, Ingeniería, Equipos Omega, Cajeros o Soluciones Ω.',
             contactChannels: true,
+            showIsoStrip: true,
             scrollCta: { label: 'Escribir consulta', target: 'sec-s1' },
-            scrollSecondary: { label: 'Sede y cobertura nacional', target: 'sec-s5' }
+            scrollSecondary: { label: 'Mapa de cobertura y sede', target: 'sec-s5' }
           },
           {
             id: 's1',
@@ -3080,34 +3312,136 @@
             model: 'signal_envelope',
             heading: 'Enviá tu consulta ahora.',
             accentWord: 'consulta',
-            lead: 'Elegí el área, detallá tu operación y generá un correo prearmado hacia info@pc-sa.com.ar o escribinos por WhatsApp.',
+            lead: 'Elegí el área, detallá tu operación y generá tu solicitud directa por correo (info@pc-sa.com.ar) o WhatsApp.',
             contactForm: true
           },
           {
             id: 's5',
-            label: 'Sede',
+            label: 'Cobertura',
             side: 'center',
             model: 'argentina_network',
+            dimScene: true,
             heading: 'Buenos Aires hacia todo el país.',
             accentWord: 'país.',
-            lead: 'Planta productiva, laboratorio propio y Help Desk TITANIUM certificado ISO 9001 con despliegue técnico de Jujuy a Ushuaia.',
-            showOffices: true,
-            showCities: true
+            lead: 'Planta productiva, laboratorio propio y Help Desk TITANIUM certificado ISO 9001 con +50 técnicos de Jujuy a Ushuaia.',
+            argentinaCoverageMap: true,
+            showOffices: true
           }
         ]
       },
 
-      // 11) CATÁLOGO DE SOLUCIONES /soluciones/
+      // 11) CATÁLOGO DE SOLUCIONES /soluciones/ — ORGANIZED BY 5 COMMERCIAL VERTICALS
       soluciones: {
-        title: 'Portafolio Completo de Soluciones | POWER',
+        title: 'Soluciones por Industria — Order & Pay, Banca, Identidad y Salud | POWER',
         sections: [
-          { id: 's0', label: 'Soluciones', side: 'right', model: 'power_engine', heading: 'Soluciones integrales listas para desplegar.', lead: 'Desde las diez plataformas Ω hasta Cool Pay, Onboarding biométrico, Turnos Web, SIFAP y Línea Salud integradas con tus sistemas.', secondaryLink: { label: 'Ver Equipos y Cajeros', route: 'equipos' } },
-          { id: 'omega-47-abc', label: 'Ω-47-ABC', side: 'left', model: 'omega_egate', heading: 'Ω-47-ABC para cruce automatizado de fronteras.', lead: 'Control migratorio biométrico con lectores ICAO, consulta de alertas y opción de Pase Exprés.', secondaryLink: { label: 'Abrir propuesta Ω-47-ABC', route: 'solucion-omega-47-abc' } },
-          { id: 'omega-dispenser', label: 'Ω Dispenser', side: 'right', model: 'omega_dispenser', heading: 'Ω Dispenser para entrega inmediata de tarjetas.', lead: 'Emisión y reposición autónoma de tarjetas bancarias y credenciales sin demoras postales.', secondaryLink: { label: 'Abrir propuesta Ω Dispenser', route: 'solucion-omega-dispenser' } },
-          { id: 'omega-box', label: 'Ω-BOX', side: 'left', model: 'omega_box', heading: 'Ω-BOX de lockers inteligentes con trazabilidad.', lead: 'Entrega, recepción y retiro 24/7 de documentación, insumos y paquetería con apertura por QR.', secondaryLink: { label: 'Abrir propuesta Ω-BOX', route: 'solucion-omega-box' } },
-          { id: 'omega-3600', label: 'Ω-3600', side: 'right', model: 'cash_vault', heading: 'Ω-3600 terminal transaccional antivandálica.', lead: 'Recaudación segura en estaciones, peajes y espacios públicos de alta exposición.', secondaryLink: { label: 'Abrir propuesta Ω-3600', route: 'solucion-omega-3600' } },
-          { id: 'catalogo', label: '16 Soluciones', side: 'center', model: 'omega_lineup', dimScene: true, heading: 'Portafolio completo de soluciones POWER.', lead: 'Seleccioná cualquier plataforma para revisar ámbito de aplicación, operatoria, beneficios y valor estratégico.', solutionTable: true },
-          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: '¿Necesitás una solución combinada?', lead: 'Integramos módulos de distintas soluciones Ω en un despliegue unificado adaptado a tu organización.', cta: { label: 'Hablar con ingeniería', route: 'contacto' }, showOffices: true }
+          { id: 's0', label: 'Verticales', side: 'center', model: 'power_engine', dimScene: true, heading: 'Soluciones por industria listas para operar.', accentWord: 'Soluciones', lead: 'Vendemos resultados operativos concretos: más ticket en gastronomía, menos filas, bancos automatizados, fronteras seguras y continuidad técnica nacional.', verticalsList: POWER_VERTICALS },
+          { id: 'catalogo', label: '17 Soluciones', side: 'center', model: 'omega_lineup', dimScene: true, heading: 'Portafolio completo de soluciones POWER.', accentWord: 'soluciones', lead: 'Filtrá por industria y abrí cualquier plataforma para revisar operatoria, beneficios y cotización directa.', solutionTable: true },
+          { id: 's5', label: 'Contacto', side: 'center', model: 'signal_envelope', heading: '¿Necesitás una solución combinada?', lead: 'Integramos módulos de hardware propio, software y soporte nacional en un despliegue unificado.', quickQuoteCta: { label: 'Hablar con ingeniería', area: 'Soluciones Ω (Banca / Identidad / Salud)', item: 'Solución combinada' }, showOffices: true }
+        ]
+      },
+
+      // 12) GOOGLE ADS LANDING PAGE — ORDER & PAY (Distraction-Free Conversion Page)
+      'lp-order-and-pay': {
+        title: 'Order & Pay para Gastronomía y Retail — Cotización y ROI | POWER',
+        isLanding: true,
+        sections: [
+          {
+            id: 's0', label: 'Order & Pay', side: 'right', model: 'photo:omega-1000', photoSlug: 'omega-1000',
+            heroCommercial: true,
+            contextLabel: 'Order & Pay · Gastronomía y Retail · Argentina',
+            heading: 'Aumentá tu ticket promedio y eliminá filas.',
+            accentWord: 'ticket',
+            lead: 'Kioscos Order & Pay de fabricación propia integrados con POS, tarjetas y QR — con soporte técnico nacional de +50 técnicos e ISO 9001.',
+            heroKpis: POWER_KPIS,
+            quickQuoteCta: { label: 'Solicitar cotización ahora', area: 'Order & Pay (Gastronomía y Retail)', item: 'Campaña Order & Pay' },
+            scrollSecondary: { label: 'Calcular ROI de mi local', target: 'sec-roi' }
+          },
+          {
+            id: 'roi', label: 'ROI', side: 'center', model: 'pos_terminal', dimScene: true,
+            heading: 'Estimá el retorno de tu inversión en 30 segundos.',
+            accentWord: 'retorno',
+            lead: 'Ingresá los datos de tu operación y enviá la proyección directo a nuestro equipo comercial.',
+            roiCalculator: true
+          },
+          {
+            id: 's1', label: 'Cotizar', side: 'left', model: 'signal_envelope',
+            heading: 'Pedí tu propuesta Order & Pay.',
+            accentWord: 'propuesta',
+            lead: 'Respuesta directa del equipo comercial y técnico de POWER para cadenas, franquicias y locales independientes.',
+            contactForm: true,
+            defaultFormArea: 'Order & Pay (Gastronomía y Retail)'
+          }
+        ]
+      },
+
+      // 13) GOOGLE ADS LANDING PAGE — SERVICIO TÉCNICO NACIONAL
+      'lp-servicio-tecnico': {
+        title: 'Servicio Técnico Multimarca ISO 9001 en Toda Argentina | POWER',
+        isLanding: true,
+        sections: [
+          {
+            id: 's0', label: 'Continuidad', side: 'right', model: 'diagnostic_meter',
+            heroCommercial: true,
+            contextLabel: 'Servicio Técnico Multimarca · ISO 9001 · Argentina',
+            heading: 'Continuidad operativa para tu parque tecnológico.',
+            accentWord: 'Continuidad',
+            lead: 'Mantenimiento preventivo, correctivo y laboratorio propio para cajeros, terminales de autoservicio y hardware multimarca en todo el país.',
+            heroKpis: POWER_KPIS,
+            serviceContrast: true,
+            showIsoStrip: true,
+            quickQuoteCta: { label: 'Cotizar cobertura técnica', area: 'Servicio Técnico y Continuidad Operativa', item: 'Campaña Servicio Técnico Nacional' },
+            scrollSecondary: { label: 'Ver mapa de cobertura', target: 'sec-cobertura' }
+          },
+          {
+            id: 'cobertura', label: 'Cobertura', side: 'center', model: 'argentina_network', dimScene: true,
+            heading: '+50 técnicos especializados de Jujuy a Ushuaia.',
+            accentWord: 'técnicos',
+            lead: 'Seleccioná tu región para conocer la estructura operativa y solicitar cotización de mantenimiento.',
+            argentinaCoverageMap: true
+          },
+          {
+            id: 's1', label: 'Cotizar', side: 'left', model: 'signal_envelope',
+            heading: 'Dimensionemos tu cobertura técnica.',
+            accentWord: 'cobertura',
+            lead: 'Indicanos cantidad de equipos, marcas y ciudades donde operás para recibir una propuesta a medida.',
+            contactForm: true,
+            defaultFormArea: 'Servicio Técnico y Continuidad Operativa'
+          }
+        ]
+      },
+
+      // 14) GOOGLE ADS LANDING PAGE — BANCOS, CAJEROS Y FINTECH
+      'lp-bancos-cajeros': {
+        title: 'Cajeros Automáticos, Emisión de Tarjetas y Onboarding | POWER',
+        isLanding: true,
+        sections: [
+          {
+            id: 's0', label: 'Banca', side: 'right', model: 'photo:omega-5000d', photoSlug: 'omega-5000d',
+            heroCommercial: true,
+            contextLabel: 'Bancos y Fintech · Hardware + Soporte ISO 9001',
+            heading: 'Automatizá sucursales con respaldo bancario nacional.',
+            accentWord: 'respaldo',
+            lead: 'Cajeros GRG y Omega 5000D, entrega inmediata de tarjetas (Ω Dispenser) y onboarding biométrico respaldados por +25 años y +50 técnicos en Argentina.',
+            heroKpis: POWER_KPIS,
+            quickQuoteCta: { label: 'Solicitar propuesta bancaria', area: 'Equipos Omega y Cajeros', item: 'Campaña Bancos y Fintech' },
+            scrollSecondary: { label: 'Ver clientes financieros', target: 'sec-bancos' }
+          },
+          {
+            id: 'bancos', label: 'Clientes', side: 'center', model: 'cash_vault', dimScene: true,
+            heading: 'Entidades financieras que ya operan con POWER.',
+            accentWord: 'financieras',
+            lead: 'Experiencia probada en redes bancarias, depósitos de efectivo de alto volumen, emisión de tarjetas y mantenimiento multimarca ISO 9001.',
+            homeLogos: BANK_LOGO_CLIENTS,
+            showIsoStrip: true
+          },
+          {
+            id: 's1', label: 'Cotizar', side: 'left', model: 'signal_envelope',
+            heading: 'Coordiná una reunión técnica con POWER.',
+            accentWord: 'reunión',
+            lead: 'Recibí fichas técnicas, alcances de integración y propuesta llave en mano para tu red de sucursales.',
+            contactForm: true,
+            defaultFormArea: 'Equipos Omega y Cajeros'
+          }
         ]
       }
     };
@@ -4360,11 +4694,15 @@
       `).join('');
     }
 
+    const DOWNLOAD_ICON = `<svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`;
+    const SHIELD_ISO_ICON = `<svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>`;
+
     function renderEquiposStageHTML(prod) {
       const idx = Math.max(0, OMEGA_PRODUCTS.findIndex((p) => p.slug === prod.slug));
       const numStr = String(idx + 1).padStart(2, '0');
       const totalStr = String(OMEGA_PRODUCTS.length).padStart(2, '0');
       const countByCat = (key) => OMEGA_PRODUCTS.filter((p) => p.filterKey === key).length;
+      const isFlagship = FLAGSHIP_PRODUCT_SLUGS.has(prod.slug);
       return `
         <div class="power-hw-stage pointer-events-auto">
           <div class="power-hw-topbar">
@@ -4374,6 +4712,7 @@
             </div>
             <div class="power-eq-filters" role="tablist" aria-label="Filtrar equipos y cajeros">
               <button type="button" data-eq-filter="all" class="active">Todos (${OMEGA_PRODUCTS.length})</button>
+              <button type="button" data-eq-filter="destacados">Destacados (${FLAGSHIP_PRODUCT_SLUGS.size})</button>
               <button type="button" data-eq-filter="autogestion">Autogestión (${countByCat('autogestion')})</button>
               <button type="button" data-eq-filter="efectivo">Cobro (${countByCat('efectivo')})</button>
               <button type="button" data-eq-filter="identificacion">Identificación (${countByCat('identificacion')})</button>
@@ -4383,16 +4722,22 @@
 
           <div class="power-hw-arena">
             <div class="power-hw-info power-swap-block space-y-3 lg:space-y-4 mobile-readability-scrim">
-              <div id="eq-stage-cat" class="text-xs font-semibold text-[#ffad79]">${prod.category}</div>
+              <div id="eq-stage-cat" class="text-xs font-semibold text-[#ffad79]">${prod.category}${isFlagship ? '<span class="power-tier-tag">Destacado</span>' : ''}</div>
               <h2 id="eq-stage-title" class="power-heading power-heading--section text-[#eeeff1]">${prod.title}</h2>
               <p id="eq-stage-thesis" class="text-sm sm:text-base text-[#eeeff1] font-medium leading-snug">${prod.thesis}</p>
               <p id="eq-stage-desc" class="power-hw-desc text-sm text-[#a7a7ad] leading-relaxed">${prod.summary}</p>
               <div class="power-chapter-actions pt-1">
-                <button id="eq-stage-detail-btn" type="button" data-route="equipo-${prod.slug}" class="power-cta">
-                  <span>Abrir ficha ${prod.title}</span>
+                <button id="eq-stage-quote-btn" type="button" data-quick-quote="Equipos Omega y Cajeros" data-quick-item="${prod.title}" class="power-cta">
+                  <span>Cotizar ${prod.title}</span>
+                </button>
+                <button id="eq-stage-detail-btn" type="button" data-route="equipo-${prod.slug}" class="power-editorial-link">
+                  <span>Ver ficha</span>${ARROW_ICON}
+                </button>
+                <button id="eq-stage-pdf-btn" type="button" data-download-pdf="${prod.slug}" class="power-editorial-link">
+                  <span>PDF</span>${DOWNLOAD_ICON}
                 </button>
                 <button id="eq-stage-zoom-btn" type="button" data-lightbox-slug="${prod.slug}" class="power-editorial-link">
-                  <span>Ampliar vista</span>${ARROW_ICON}
+                  <span>Ampliar</span>${ARROW_ICON}
                 </button>
               </div>
             </div>
@@ -4426,12 +4771,179 @@
                   aria-selected="${i === 0 ? 'true' : 'false'}"
                   data-eq-select="${p.slug}"
                   data-eq-cat="${p.filterKey}"
+                  data-eq-tier="${FLAGSHIP_PRODUCT_SLUGS.has(p.slug) ? 'flagship' : 'specialized'}"
                   class="${i === 0 ? 'active' : ''}"
                   title="${p.title} — ${p.thesis}"
                 >
                   ${getShortModelLabel(p.title)}
                 </button>
               `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderServiceContrastHTML() {
+      return `
+        <div class="power-contrast-ledger">
+          <div class="power-contrast-col">
+            <div class="power-contrast-col__kicker">Terminal importada sin estructura</div>
+            <p class="power-contrast-col__text">Un equipo económico que queda fuera de servicio detiene ventas, genera filas y termina costando mucho más que una solución respaldada.</p>
+          </div>
+          <div class="power-contrast-col power-contrast-col--power">
+            <div class="power-contrast-col__kicker">Infraestructura nacional POWER</div>
+            <p class="power-contrast-col__text">+50 técnicos especializados, +2.500 equipos bajo mantenimiento activo, laboratorio propio, stock local de repuestos y trazabilidad Help Desk TITANIUM.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIsoStripHTML(centered = false) {
+      return `
+        <div class="power-iso-strip ${centered ? 'mx-auto' : ''}">
+          <span class="power-iso-strip__badge">${SHIELD_ISO_ICON}<span>ISO 9001 VIGENTE</span></span>
+          <span class="power-iso-strip__meta">Procesos auditados en ingeniería, provisión y servicio técnico nacional · Help Desk TITANIUM</span>
+        </div>
+      `;
+    }
+
+    function renderRoiCalculatorHTML() {
+      return `
+        <div class="power-roi-calc" data-roi-calc>
+          <div>
+            <div class="power-roi-bar">
+              <div class="power-roi-presets" role="group" aria-label="Perfil de operación">
+                <button type="button" data-roi-preset="cafe">Cafetería / Fast casual</button>
+                <button type="button" data-roi-preset="qsr" class="active">Hamburguesería / QSR</button>
+                <button type="button" data-roi-preset="chain">Cadena multi-local</button>
+              </div>
+              <div class="power-roi-currency" role="group" aria-label="Moneda de referencia">
+                <button type="button" data-roi-currency="USD" class="active">USD</button>
+                <button type="button" data-roi-currency="ARS">ARS</button>
+              </div>
+            </div>
+
+            <div class="power-roi-sliders">
+              <div class="power-roi-field">
+                <label for="roi-stores">Locales activos <strong id="roi-stores-val">2</strong></label>
+                <input id="roi-stores" type="range" min="1" max="25" step="1" value="2" />
+              </div>
+              <div class="power-roi-field">
+                <label for="roi-orders">Pedidos por día / local <strong id="roi-orders-val">260</strong></label>
+                <input id="roi-orders" type="range" min="60" max="900" step="20" value="260" />
+              </div>
+              <div class="power-roi-field">
+                <label for="roi-ticket">Ticket promedio <strong id="roi-ticket-val">USD 13</strong></label>
+                <input id="roi-ticket" type="range" min="6" max="35" step="1" value="13" />
+              </div>
+              <div class="power-roi-field">
+                <label for="roi-uplift">Suba estimada de ticket <strong id="roi-uplift-val">+16%</strong></label>
+                <input id="roi-uplift" type="range" min="8" max="25" step="1" value="16" />
+              </div>
+              <div class="power-roi-field">
+                <label for="roi-savings">Ahorro operativo / local <strong id="roi-savings-val">USD 1.500</strong></label>
+                <input id="roi-savings" type="range" min="500" max="3500" step="100" value="1500" />
+              </div>
+              <div class="power-roi-field">
+                <label for="roi-kiosks">Terminales por local <strong id="roi-kiosks-val">2</strong></label>
+                <input id="roi-kiosks" type="range" min="1" max="6" step="1" value="2" />
+              </div>
+            </div>
+          </div>
+
+          <div class="power-roi-output">
+            <div class="power-roi-hero-metric">
+              <div class="power-roi-hero-metric__lbl">Impacto económico mensual estimado</div>
+              <div id="roi-total-month" class="power-roi-hero-metric__val">USD 35.448</div>
+            </div>
+
+            <div class="power-roi-subgrid">
+              <div class="power-roi-submetric">
+                <span>Facturación incremental / mes</span>
+                <strong id="roi-inc-rev">USD 32.448</strong>
+              </div>
+              <div class="power-roi-submetric">
+                <span>Ahorro operativo / mes</span>
+                <strong id="roi-op-sav">USD 3.000</strong>
+              </div>
+              <div class="power-roi-submetric">
+                <span>Impacto anual proyectado</span>
+                <strong id="roi-annual">USD 425.376</strong>
+              </div>
+              <div class="power-roi-submetric">
+                <span>Payback orientativo</span>
+                <strong id="roi-payback">&lt; 2 meses</strong>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <button id="roi-quote-btn" type="button" class="power-cta w-full sm:w-auto">
+                <span>Solicitar cotización con esta proyección</span>
+              </button>
+              <p class="text-[11px] leading-relaxed text-[#87888d]">Estimación orientativa con supuestos editables (referencia base de hardware + integración). POWER valida el retorno exacto según tu POS, volumen y despliegue.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArgentinaCoverageMapHTML() {
+      const first = ARG_COVERAGE_REGIONS[0];
+      return `
+        <div class="power-arg-map-wrap" data-arg-map>
+          <div class="power-arg-svg-box">
+            <svg class="power-arg-svg" viewBox="0 0 220 390" fill="none" role="img" aria-label="Mapa interactivo de cobertura técnica nacional de POWER en Argentina">
+              <!-- NOA (Jujuy, Salta, Tucumán, Catamarca, Sgo del Estero) -->
+              <path class="power-arg-region" data-arg-region="noa" tabindex="0" role="button" aria-label="Noroeste (NOA)" d="M74,16 L112,24 L118,62 L114,92 L76,94 L68,66 L66,34 Z" />
+              <!-- NEA (Formosa, Chaco, Corrientes, Misiones) -->
+              <path class="power-arg-region" data-arg-region="nea" tabindex="0" role="button" aria-label="Noreste (NEA)" d="M112,24 L148,36 L176,58 L166,78 L146,104 L114,92 L118,62 Z" />
+              <!-- Cuyo (San Juan, Mendoza, San Luis) -->
+              <path class="power-arg-region" data-arg-region="cuyo" tabindex="0" role="button" aria-label="Región Cuyo" d="M68,94 L98,94 L100,152 L72,172 L60,136 Z" />
+              <!-- Centro (Córdoba, Santa Fe, Entre Ríos) -->
+              <path class="power-arg-region" data-arg-region="centro" tabindex="0" role="button" aria-label="Región Centro" d="M98,94 L146,104 L148,144 L118,154 L100,152 Z" />
+              <!-- AMBA, CABA y Provincia de Buenos Aires / La Pampa -->
+              <path class="power-arg-region active" data-arg-region="amba" tabindex="0" role="button" aria-label="AMBA y CABA — Casa Central" d="M100,152 L148,144 L164,174 L148,208 L112,212 L84,196 L72,172 Z" />
+              <!-- Patagonia (Neuquén, Río Negro, Chubut, Santa Cruz, Tierra del Fuego) -->
+              <path class="power-arg-region" data-arg-region="patagonia" tabindex="0" role="button" aria-label="Patagonia hasta Ushuaia" d="M72,172 L84,196 L112,212 L126,238 L108,274 L98,322 L84,354 L76,352 L66,282 L60,224 Z" />
+              <path class="power-arg-region" data-arg-region="patagonia" tabindex="0" role="button" aria-label="Tierra del Fuego y Ushuaia" d="M84,362 L106,368 L98,382 L82,378 Z" />
+
+              <!-- Key Operational Hubs -->
+              <circle class="power-arg-pin" data-arg-region="noa" cx="92" cy="54" r="4" />
+              <circle class="power-arg-pin" data-arg-region="nea" cx="144" cy="74" r="4" />
+              <circle class="power-arg-pin" data-arg-region="cuyo" cx="76" cy="134" r="4" />
+              <circle class="power-arg-pin" data-arg-region="centro" cx="118" cy="124" r="4.5" />
+              <circle class="power-arg-pin active" data-arg-region="amba" cx="142" cy="166" r="5.5" />
+              <circle class="power-arg-pin" data-arg-region="patagonia" cx="84" cy="236" r="4" />
+              <circle class="power-arg-pin" data-arg-region="patagonia" cx="93" cy="372" r="3.8" />
+            </svg>
+          </div>
+
+          <div>
+            <div class="power-arg-regions-tabs" role="tablist" aria-label="Regiones de cobertura técnica">
+              ${ARG_COVERAGE_REGIONS.map((r, i) => `
+                <button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-arg-region="${r.id}" class="${i === 0 ? 'active' : ''}">
+                  ${r.name}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="power-arg-region-detail power-swap-block" data-arg-detail>
+              <div>
+                <div class="text-xs font-semibold text-[#ffad79]">${first.hub}</div>
+                <h3 class="power-heading text-2xl sm:text-3xl text-[#eeeff1] mt-1">${first.name}</h3>
+                <p class="text-sm text-[#a7a7ad] mt-2 leading-relaxed">${first.structure}</p>
+              </div>
+              <div class="power-arg-region-stats">
+                <div><span>Ciudades principales</span><strong>${first.cities}</strong></div>
+                <div><span>Esquema de atención</span><strong>${first.response}</strong></div>
+                <div><span>Alcance</span><strong>${first.scope}</strong></div>
+              </div>
+              <div class="power-chapter-actions">
+                <button type="button" data-quick-quote="Servicio Técnico y Continuidad Operativa" data-quick-item="Cobertura técnica — ${first.name}" class="power-cta">
+                  <span>Consultar cobertura en ${first.name}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -4473,7 +4985,7 @@
       const wordCount = String(sec.heading || '').trim().split(/\s+/).filter(Boolean).length;
       const isLongEditorial = !isHero && !sec.textStage && wordCount >= 6;
       const headingTypeClass = isHero
-        ? 'power-heading--hero'
+        ? (sec.heroCommercial ? 'power-heading--hero power-heading--hero-commercial' : 'power-heading--hero')
         : (isLongEditorial ? 'power-heading--editorial' : 'power-heading--section');
       const headingMarkup = decorateTypographyHeading(sec.heading, 'power-heading-outline', sec.accentWord || null);
       const headingTag = sec.textStage
@@ -4482,10 +4994,69 @@
           ? `<h1 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h1>`
           : `<h2 class="power-heading ${headingTypeClass} text-[#eeeff1]">${headingMarkup}</h2>`;
 
-      // Context label ONLY on specific solution / product detail heroes
+      // Context label ONLY on specific solution / product / landing heroes
       const contextHTML = sec.contextLabel
         ? `<div class="text-xs sm:text-sm font-semibold text-[#ffad79]">${sec.contextLabel}</div>`
         : '';
+
+      const heroKpisHTML = sec.heroKpis ? `
+        <div class="power-hero-kpis">
+          ${sec.heroKpis.map((k) => `
+            <div>
+              <span class="power-hero-kpi__val">${k.value}</span>
+              <span class="power-hero-kpi__lbl">${k.label}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const fourPillarsHTML = sec.fourPillars ? `
+        <div class="power-pillars-grid">
+          ${sec.fourPillars.map((p) => `
+            <button type="button" data-route="${p.route}" class="power-pillar-item">
+              <div class="power-pillar-item__head">
+                <span>${p.title}</span>
+                ${ARROW_ICON}
+              </div>
+              <p class="power-pillar-item__desc">${p.desc}</p>
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const homeLogosHTML = sec.homeLogos ? `
+        <div class="power-home-logos">
+          ${sec.homeLogos.map(([file, name]) => `
+            <div class="power-client-tile" title="${name}">
+              <img src="./assets/clients/${file}" alt="${name}" loading="lazy" decoding="async" />
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const serviceContrastHTML = sec.serviceContrast ? renderServiceContrastHTML() : '';
+      const isoStripHTML = sec.showIsoStrip ? renderIsoStripHTML(isCenter) : '';
+      const roiCalculatorHTML = sec.roiCalculator ? renderRoiCalculatorHTML() : '';
+      const argentinaCoverageMapHTML = sec.argentinaCoverageMap ? renderArgentinaCoverageMapHTML() : '';
+
+      const verticalsListHTML = sec.verticalsList ? `
+        <ul class="power-verticals-list">
+          ${sec.verticalsList.map((v) => `
+            <li class="power-vertical-row">
+              <div class="power-vertical-row__title">${v.title}</div>
+              <p class="power-vertical-row__lead"><strong>${v.highlight}.</strong> ${v.desc}</p>
+              <div class="power-vertical-row__actions">
+                <button type="button" data-route="${v.primaryRoute}" class="power-editorial-link">
+                  <span>${v.primaryLabel}</span>${ARROW_ICON}
+                </button>
+                <button type="button" data-quick-quote="${v.quoteArea}" data-quick-item="${v.quoteItem}" class="power-cta text-xs">
+                  <span>Cotizar</span>
+                </button>
+              </div>
+            </li>
+          `).join('')}
+        </ul>
+      ` : '';
 
       const strengthsHTML = sec.strengths ? `
         <div class="power-strength-list">
@@ -4540,6 +5111,7 @@
           .map((slug) => OMEGA_PRODUCTS.find((p) => p.slug === slug))
           .filter(Boolean);
         const first = featured[0] || OMEGA_PRODUCTS[0];
+        const firstTag = PRODUCT_ROLE_TAGS[first.slug] || 'Línea Omega — Hardware propio';
         return `
           <div class="power-home-stage-mobile lg:hidden" data-swipe-stage="home">
             <button type="button" data-home-photo-step="-1" class="power-stage-nav power-stage-nav--prev" aria-label="Equipo anterior">${CHEV_LEFT_ICON}</button>
@@ -4547,23 +5119,26 @@
           </div>
           <div class="power-home-showcase-body mobile-readability-scrim flex flex-col gap-3 lg:gap-4">
             <div class="power-home-showcase-meta power-swap-block space-y-2.5 lg:space-y-4">
-              <div class="text-xs font-semibold text-[#ffad79]">Línea Omega — Hardware propio</div>
+              <div id="home-photo-role" class="text-xs font-semibold text-[#ffad79]">${firstTag}</div>
               <h2 id="home-photo-title" class="power-heading power-heading--section text-[#eeeff1]">${first.title}</h2>
               <p id="home-photo-thesis" class="text-sm sm:text-lg text-[#eeeff1] font-medium">${first.thesis}</p>
               <p id="home-photo-desc" class="power-copy power-home-showcase-desc">${first.summary}</p>
               <div class="power-chapter-actions">
-                <button id="home-photo-detail-btn" type="button" data-route="equipo-${first.slug}" class="power-cta">
-                  <span>Ver ficha ${first.title}</span>
+                <button id="home-photo-quote-btn" type="button" data-quick-quote="Equipos Omega y Cajeros" data-quick-item="${first.title}" class="power-cta">
+                  <span>Cotizar ${first.title}</span>
+                </button>
+                <button id="home-photo-detail-btn" type="button" data-route="equipo-${first.slug}" class="power-editorial-link">
+                  <span>Ver ficha</span>${ARROW_ICON}
                 </button>
                 <button type="button" data-route="equipos" class="power-editorial-link">
-                  <span>Explorar los ${OMEGA_PRODUCTS.length} equipos</span>${ARROW_ICON}
+                  <span>Catálogo (${OMEGA_PRODUCTS.length})</span>${ARROW_ICON}
                 </button>
                 <button id="home-photo-zoom-btn" type="button" data-lightbox-slug="${first.slug}" class="power-editorial-link">
                   <span>Ampliar</span>${ARROW_ICON}
                 </button>
               </div>
             </div>
-            <div class="power-photo-switch" role="tablist" aria-label="Cambiar modelo Omega en 3D">
+            <div class="power-photo-switch" role="tablist" aria-label="Cambiar modelo Omega destacado en 3D">
               ${featured.map((p, i) => `
                 <button
                   type="button"
@@ -4595,21 +5170,31 @@
       const equipmentBrowserHTML = '';
 
       const solutionTableHTML = sec.solutionTable ? `
-        <ul class="power-omega-results pt-3">
-          ${OMEGA_SOLUTIONS.map((s) => `
-            <li>
-              <button type="button" data-route="solucion-${s.slug}">
-                <span class="power-omega-results__name">${s.title}</span>
-                <span>
-                  <span class="power-omega-results__tag">${s.tag}</span>
-                  <span class="power-omega-results__desc">${s.summary}</span>
-                </span>
-                <span class="power-omega-results__scope">${s.scope}</span>
-                <span class="power-omega-results__arrow">${ARROW_ICON}</span>
-              </button>
-            </li>
-          `).join('')}
-        </ul>
+        <div class="w-full" data-sol-table-wrap>
+          <div class="power-sol-filters" role="tablist" aria-label="Filtrar soluciones por industria">
+            <button type="button" data-sol-filter="all" class="active">Todas (${OMEGA_SOLUTIONS.length})</button>
+            <button type="button" data-sol-filter="gastronomia">Gastronomía y retail</button>
+            <button type="button" data-sol-filter="banca">Bancos y fintech</button>
+            <button type="button" data-sol-filter="identidad">Identidad y seguridad</button>
+            <button type="button" data-sol-filter="salud">Salud y sector público</button>
+            <button type="button" data-sol-filter="servicios">Servicios tecnológicos</button>
+          </div>
+          <ul class="power-omega-results pt-2">
+            ${OMEGA_SOLUTIONS.map((s) => `
+              <li data-sol-vertical="${SOLUTION_VERTICAL_MAP[s.slug] || 'servicios'}">
+                <button type="button" data-route="${s.slug === 'order-and-pay' ? 'order-and-pay' : `solucion-${s.slug}`}">
+                  <span class="power-omega-results__name">${s.title}</span>
+                  <span>
+                    <span class="power-omega-results__tag">${s.tag}</span>
+                    <span class="power-omega-results__desc">${s.summary}</span>
+                  </span>
+                  <span class="power-omega-results__scope">${s.scope}</span>
+                  <span class="power-omega-results__arrow">${ARROW_ICON}</span>
+                </button>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
       ` : '';
 
       const flowStepsHTML = sec.flowSteps ? `
@@ -4719,13 +5304,13 @@
             <div class="power-open-form__full">
               <span class="power-form-group-label">Área de consulta</span>
               <div class="power-area-tabs" role="radiogroup" aria-label="Área de consulta">
-                <button type="button" role="radio" aria-checked="true" data-contact-area="Servicio Técnico Nacional (ISO 9001)" class="active">Servicio técnico</button>
-                <button type="button" role="radio" aria-checked="false" data-contact-area="Ingeniería y Fabricación">Ingeniería</button>
-                <button type="button" role="radio" aria-checked="false" data-contact-area="Equipos Omega y Cajeros">Equipos y cajeros</button>
+                <button type="button" role="radio" aria-checked="true" data-contact-area="Order & Pay (Gastronomía y Retail)" class="active">Order &amp; Pay</button>
+                <button type="button" role="radio" aria-checked="false" data-contact-area="Servicio Técnico y Continuidad Operativa">Servicio técnico</button>
+                <button type="button" role="radio" aria-checked="false" data-contact-area="Equipos Omega y Cajeros">Equipos y ATM</button>
                 <button type="button" role="radio" aria-checked="false" data-contact-area="Soluciones Ω">Soluciones Ω</button>
-                <button type="button" role="radio" aria-checked="false" data-contact-area="Proyecto Llave en Mano">Proyectos</button>
+                <button type="button" role="radio" aria-checked="false" data-contact-area="Ingeniería y Fabricación">Ingeniería</button>
               </div>
-              <input id="cf-area" name="area" type="hidden" value="Servicio Técnico Nacional (ISO 9001)" />
+              <input id="cf-area" name="area" type="hidden" value="Order & Pay (Gastronomía y Retail)" />
             </div>
             <div>
               <label for="cf-name">Nombre y empresa</label>
@@ -4761,11 +5346,14 @@
 
       const officesHTML = sec.showOffices ? renderOfficesHTML() : '';
 
-      const actionsHTML = (sec.cta || sec.quoteCta || sec.secondaryCta || sec.secondaryLink || sec.secondaryAction || sec.lightboxSlug || sec.scrollCta || sec.scrollSecondary) ? `
+      const actionsHTML = (sec.cta || sec.quoteCta || sec.quickQuoteCta || sec.quickQuoteSecondary || sec.pdfSlug || sec.secondaryCta || sec.secondaryLink || sec.secondaryAction || sec.lightboxSlug || sec.scrollCta || sec.scrollSecondary) ? `
         <div class="power-chapter-actions ${isCenter ? 'justify-center' : ''}">
           ${sec.cta ? `<button type="button" data-route="${sec.cta.route}" class="power-cta"><span>${sec.cta.label}</span></button>` : ''}
-          ${sec.quoteCta ? `<button type="button" data-quote-area="${sec.quoteCta.area}" data-quote-item="${sec.quoteCta.item}" class="power-cta"><span>${sec.quoteCta.label}</span></button>` : ''}
+          ${sec.quickQuoteCta ? `<button type="button" data-quick-quote="${sec.quickQuoteCta.area}" data-quick-item="${sec.quickQuoteCta.item || ''}" class="power-cta"><span>${sec.quickQuoteCta.label}</span></button>` : ''}
+          ${sec.quoteCta ? `<button type="button" data-quick-quote="${sec.quoteCta.area}" data-quick-item="${sec.quoteCta.item || ''}" class="power-cta"><span>${sec.quoteCta.label}</span></button>` : ''}
           ${sec.scrollCta ? `<button type="button" data-scroll-to="${sec.scrollCta.target}" class="power-cta"><span>${sec.scrollCta.label}</span></button>` : ''}
+          ${sec.quickQuoteSecondary ? `<button type="button" data-quick-quote="${sec.quickQuoteSecondary.area}" data-quick-item="${sec.quickQuoteSecondary.item || ''}" class="power-editorial-link"><span>${sec.quickQuoteSecondary.label}</span>${ARROW_ICON}</button>` : ''}
+          ${sec.pdfSlug ? `<button type="button" data-download-pdf="${sec.pdfSlug}" class="power-editorial-link"><span>Descargar ficha PDF</span>${DOWNLOAD_ICON}</button>` : ''}
           ${sec.secondaryLink ? `<button type="button" data-route="${sec.secondaryLink.route}" class="power-editorial-link"><span>${sec.secondaryLink.label}</span>${ARROW_ICON}</button>` : ''}
           ${sec.scrollSecondary ? `<button type="button" data-scroll-to="${sec.scrollSecondary.target}" class="power-editorial-link"><span>${sec.scrollSecondary.label}</span>${ARROW_ICON}</button>` : ''}
           ${sec.secondaryCta ? `<button type="button" data-route="${sec.secondaryCta.route}" class="power-editorial-link"><span>${sec.secondaryCta.label}</span>${ARROW_ICON}</button>` : ''}
@@ -4783,9 +5371,9 @@
       }
 
       if (isCenter) {
-        const hasHeavyGrid = Boolean(sec.solutionTable || sec.clientWall || sec.editorialGrid);
+        const hasHeavyGrid = Boolean(sec.solutionTable || sec.clientWall || sec.editorialGrid || sec.verticalsList || sec.roiCalculator || sec.argentinaCoverageMap || sec.homeLogos);
         if (sec.textStage) {
-          // Real crisp vector DOM <h2> dissolves pixel-for-pixel into 30,000 particles on scroll and reassembles cleanly on arrival
+          // Real crisp vector DOM <h2> dissolves pixel-for-pixel into 52,000 particles on scroll and reassembles cleanly on arrival
           return `
             <section id="sec-${sec.id}" class="reveal-section power-section--center min-h-[100dvh] flex flex-col justify-center items-center py-24 px-6 sm:px-10">
               <div class="w-full max-w-[1080px] mx-auto pointer-events-auto">
@@ -4801,21 +5389,20 @@
                   </div>
                 </div>
                 <div class="reveal-item" data-delay="1">
-                  ${clientRosterHTML}
+                  ${homeLogosHTML || clientRosterHTML}
                 </div>
               </div>
             </section>
           `;
         }
         return `
-          <section id="sec-${sec.id}" class="reveal-section power-section--center ${isHero ? 'is-hero' : ''} min-h-[100dvh] flex flex-col justify-between items-center text-center pt-28 pb-20 px-6 sm:px-10">
+          <section id="sec-${sec.id}" class="reveal-section power-section--center ${isHero ? 'is-hero' : ''} min-h-[100dvh] flex flex-col ${hasHeavyGrid ? 'justify-center gap-4' : 'justify-between'} items-center text-center pt-24 pb-16 px-6 sm:px-10">
             ${hasHeavyGrid ? `
               <div class="max-w-3xl mx-auto space-y-3 pointer-events-auto reveal-item">
                 ${contextHTML}
                 ${headingTag}
                 <p class="power-copy mx-auto">${sec.lead}</p>
               </div>
-              <div class="h-6 sm:h-8"></div>
             ` : `
               <div class="power-globe-spacer flex-1 min-h-[36dvh]"></div>
               <div class="max-w-3xl mx-auto space-y-3 pointer-events-auto reveal-item">
@@ -4825,10 +5412,15 @@
               </div>
             `}
             <div class="max-w-6xl mx-auto w-full pointer-events-auto space-y-5 pt-4 reveal-item" data-delay="1">
+              ${verticalsListHTML}
+              ${roiCalculatorHTML}
+              ${argentinaCoverageMapHTML}
               ${equipmentBrowserHTML}
               ${solutionTableHTML}
               ${citiesHTML}
+              ${homeLogosHTML}
               ${clientWallHTML}
+              ${isoStripHTML}
               ${editorialGridHTML}
               ${actionsHTML}
               ${officesHTML}
@@ -4867,6 +5459,8 @@
                 ${contextHTML}
                 ${headingTag}
                 <p class="power-copy">${sec.lead}</p>
+                ${heroKpisHTML}
+                ${storyListHTML}
                 ${specCalloutsHTML}
                 ${actionsHTML}
               </div>
@@ -4877,7 +5471,11 @@
               ${contextHTML}
               ${headingTag}
               <p class="power-copy">${sec.lead}</p>
+              ${heroKpisHTML}
+              ${fourPillarsHTML}
               ${strengthsHTML}
+              ${serviceContrastHTML}
+              ${isoStripHTML}
               ${factsHTML}
               ${storyListHTML}
               ${inlineMetaHTML}
@@ -4900,11 +5498,308 @@
       `;
     }
 
+    // Capture Google Ads / marketing UTM parameters across session for lead attribution
+    const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'];
+    (function captureUtmParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const found = {};
+        let hasAny = false;
+        for (const k of UTM_KEYS) {
+          const v = params.get(k);
+          if (v) { found[k] = v; hasAny = true; }
+        }
+        if (hasAny) sessionStorage.setItem('power_utm', JSON.stringify(found));
+      } catch {}
+    })();
+
+    function getCapturedUtmSummary() {
+      try {
+        const raw = sessionStorage.getItem('power_utm');
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        const parts = Object.entries(obj).map(([k, v]) => `${k}=${v}`);
+        return parts.length ? parts.join(' | ') : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function openProductPdfSheet(slug) {
+      const prod = OMEGA_PRODUCTS.find((p) => p.slug === slug);
+      if (!prod) return;
+      if (prod.pdfUrl) {
+        window.open(prod.pdfUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const imgAbs = new URL(prod.image, window.location.href).href;
+      const win = window.open('', '_blank', 'width=900,height=1080');
+      if (!win) {
+        showToast('Habilitá las ventanas emergentes para descargar la ficha PDF.');
+        return;
+      }
+      const specsRows = [
+        ['Categoría', prod.category],
+        ['Formato de instalación', prod.installFormat],
+        ['Interfaz principal', prod.specs[0] || prod.thesis],
+        ['Arquitectura', prod.specs[1] || prod.installFormat],
+        ['Periféricos / Módulos', prod.specs[2] || prod.uses],
+        ['Aplicaciones típicas', prod.uses],
+        ['Respaldo técnico', 'Servicio técnico nacional ISO 9001 (+50 técnicos) · Help Desk TITANIUM']
+      ];
+      win.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Ficha Técnica — ${prod.title} | POWER Argentina</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #141518; background: #ffffff; padding: 34px 40px; max-width: 820px; margin: 0 auto; }
+  .no-print { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
+  .btn { border: 0; padding: 10px 18px; border-radius: 3px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .btn-primary { background: #ff5700; color: #ffffff; }
+  .btn-ghost { background: #f3f4f6; color: #111827; }
+  header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 2px solid #ff5700; }
+  .meta-head { text-align: right; font-size: 11px; color: #4b5563; line-height: 1.5; }
+  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; padding: 26px 0; border-bottom: 1px solid #e5e7eb; }
+  .kicker { font-size: 11px; font-weight: 700; color: #ff5700; text-transform: uppercase; letter-spacing: 0.06em; }
+  h1 { font-size: 36px; line-height: 1.05; margin: 6px 0 10px; letter-spacing: -0.02em; }
+  .thesis { font-size: 15px; font-weight: 600; color: #111827; margin-bottom: 8px; }
+  .desc { font-size: 13px; line-height: 1.6; color: #4b5563; }
+  .photo-box { background: #0d0e11; border-radius: 4px; padding: 22px; display: flex; align-items: center; justify-content: center; min-height: 250px; }
+  .photo-box img { max-height: 230px; max-width: 100%; object-fit: contain; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #111827; margin: 22px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  tr { border-top: 1px solid #e5e7eb; }
+  tr:last-child { border-bottom: 1px solid #e5e7eb; }
+  th { width: 32%; text-align: left; padding: 10px 12px 10px 0; color: #6b7280; font-weight: 600; vertical-align: top; }
+  td { padding: 10px 0; color: #111827; line-height: 1.45; }
+  .note { margin-top: 18px; padding: 12px 14px; background: #fff7f3; border-left: 3px solid #ff5700; font-size: 12px; color: #374151; line-height: 1.5; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; padding: 14px 0; border-top: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; }
+  .kpi strong { display: block; font-size: 20px; color: #ff5700; }
+  .kpi span { font-size: 11px; color: #4b5563; }
+  footer { margin-top: 22px; display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; line-height: 1.5; }
+  @media print { .no-print { display: none; } body { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="btn btn-primary" onclick="window.print()">Guardar / Imprimir PDF</button>
+    <button class="btn btn-ghost" onclick="window.close()">Cerrar</button>
+  </div>
+  <header>
+    <svg height="28" viewBox="0 0 208 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#ff5700">
+        <polygon points="2.00,5.20 11.50,5.55 13.36,11.12 4.61,10.59" />
+        <polygon points="13.75,5.63 23.25,5.97 24.18,11.78 15.43,11.25" />
+        <polygon points="25.50,6.05 35.00,6.40 35.00,12.44 26.25,11.90" />
+        <polygon points="5.49,12.41 13.99,13.00 15.85,18.58 8.11,17.79" />
+        <polygon points="16.00,13.15 24.50,13.74 25.43,19.55 17.68,18.76" />
+        <polygon points="26.50,13.88 35.00,14.48 35.00,20.52 27.25,19.73" />
+        <polygon points="8.99,19.61 16.48,20.46 18.34,26.04 11.60,25.00" />
+        <polygon points="18.25,20.66 25.74,21.51 26.67,27.32 19.93,26.28" />
+        <polygon points="27.51,21.71 35.00,22.56 35.00,28.60 28.26,27.56" />
+      </g>
+      <g fill="#141518" fill-rule="evenodd">
+        <path d="M 48.00 8.00 H 62.50 A 5.75 5.75 0 0 1 62.50 19.50 H 51.00 V 26.00 H 48.00 Z M 51.00 11.00 V 16.50 H 62.50 A 2.75 2.75 0 0 0 62.50 11.00 Z" />
+        <path d="M 85.50 7.70 H 91.90 A 9.30 9.30 0 0 1 91.90 26.30 H 85.50 A 9.30 9.30 0 0 1 85.50 7.70 Z M 85.50 10.70 A 6.30 6.30 0 0 0 85.50 23.30 H 91.90 A 6.30 6.30 0 0 0 91.90 10.70 Z" />
+        <path d="M 110.32 8.00 L 113.68 8.00 L 119.10 21.74 L 124.52 8.00 L 127.88 8.00 L 133.30 21.74 L 138.72 8.00 L 142.08 8.00 L 134.98 26.00 L 131.62 26.00 L 126.20 12.26 L 120.78 26.00 L 117.42 26.00 Z" />
+        <path d="M 183.20 8.00 H 197.70 A 5.75 5.75 0 0 1 198.45 19.45 L 204.85 26.00 H 200.75 L 194.45 19.50 H 186.20 V 26.00 H 183.20 Z M 186.20 11.00 V 16.50 H 197.70 A 2.75 2.75 0 0 0 197.70 11.00 Z" />
+      </g>
+      <g fill="#ff5700">
+        <rect x="151.60" y="8.00" width="21.20" height="3.00" rx="0.35" />
+        <rect x="151.60" y="15.50" width="18.80" height="3.00" rx="0.35" />
+        <rect x="151.60" y="23.00" width="21.20" height="3.00" rx="0.35" />
+      </g>
+    </svg>
+    <div class="meta-head">
+      <strong>Ficha Técnica Comercial</strong><br>
+      Power Consultant S.A. · ISO 9001 Vigente
+    </div>
+  </header>
+  <section class="hero">
+    <div>
+      <div class="kicker">${prod.category}</div>
+      <h1>${prod.title}</h1>
+      <p class="thesis">${prod.thesis}</p>
+      <p class="desc">${prod.summary}</p>
+    </div>
+    <div class="photo-box">
+      <img src="${imgAbs}" alt="${prod.imageAlt}" />
+    </div>
+  </section>
+  <h2>Especificaciones y configuración</h2>
+  <table>
+    ${specsRows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}
+  </table>
+  <div class="note"><strong>Nota de configuración:</strong> ${prod.configNote}</div>
+  <div class="kpis">
+    <div class="kpi"><strong>+25</strong><span>Años de trayectoria</span></div>
+    <div class="kpi"><strong>+14.000</strong><span>Equipos instalados</span></div>
+    <div class="kpi"><strong>+2.500</strong><span>Bajo mantenimiento</span></div>
+    <div class="kpi"><strong>+50</strong><span>Técnicos en Argentina</span></div>
+  </div>
+  <footer>
+    <div><strong>Power Consultant S.A.</strong><br>Grito de Asencio 3544 · Ciudad Autónoma de Buenos Aires, Argentina</div>
+    <div style="text-align:right">Tel: +54 9 11 5277-9500 · WhatsApp: +54 9 11 2825-2850<br>info@pc-sa.com.ar · Help Desk TITANIUM</div>
+  </footer>
+</body>
+</html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { try { win.print(); } catch {} }, 350);
+    }
+
+    function bindRoiCalculator() {
+      const root = document.querySelector('[data-roi-calc]');
+      if (!root) return;
+      const USD_TO_ARS = 1150;
+      const PRESETS = {
+        cafe: { stores: 1, orders: 160, ticket: 9, uplift: 14, savings: 1100, kiosks: 1 },
+        qsr: { stores: 2, orders: 260, ticket: 13, uplift: 16, savings: 1500, kiosks: 2 },
+        chain: { stores: 6, orders: 340, ticket: 14, uplift: 18, savings: 1800, kiosks: 3 }
+      };
+      let currency = 'USD';
+      const elStores = root.querySelector('#roi-stores');
+      const elOrders = root.querySelector('#roi-orders');
+      const elTicket = root.querySelector('#roi-ticket');
+      const elUplift = root.querySelector('#roi-uplift');
+      const elSavings = root.querySelector('#roi-savings');
+      const elKiosks = root.querySelector('#roi-kiosks');
+      const fmtMoney = (usdAmount) => {
+        const val = currency === 'USD' ? Math.round(usdAmount) : Math.round(usdAmount * USD_TO_ARS);
+        const formatted = val.toLocaleString('es-AR');
+        return currency === 'USD' ? `USD ${formatted}` : `$ ${formatted}`;
+      };
+      let lastProjectionSummary = '';
+      const recalc = () => {
+        const stores = Number(elStores.value);
+        const orders = Number(elOrders.value);
+        const ticketUsd = Number(elTicket.value);
+        const upliftPct = Number(elUplift.value);
+        const savingsUsd = Number(elSavings.value);
+        const kiosks = Number(elKiosks.value);
+
+        root.querySelector('#roi-stores-val').textContent = String(stores);
+        root.querySelector('#roi-orders-val').textContent = String(orders);
+        root.querySelector('#roi-ticket-val').textContent = fmtMoney(ticketUsd);
+        root.querySelector('#roi-uplift-val').textContent = `+${upliftPct}%`;
+        root.querySelector('#roi-savings-val').textContent = fmtMoney(savingsUsd);
+        root.querySelector('#roi-kiosks-val').textContent = String(kiosks);
+
+        const monthlyOrders = stores * orders * 30;
+        const incRevUsd = monthlyOrders * ticketUsd * (upliftPct / 100);
+        const opSavUsd = stores * savingsUsd;
+        const totalMonthUsd = incRevUsd + opSavUsd;
+        const annualUsd = totalMonthUsd * 12;
+        const estCapexUsd = stores * kiosks * 3200;
+        const paybackMonths = estCapexUsd / Math.max(totalMonthUsd, 1);
+        const paybackText = paybackMonths < 1.5
+          ? '< 2 meses'
+          : paybackMonths > 24
+            ? '> 24 meses'
+            : `${paybackMonths.toFixed(1).replace('.', ',')} meses`;
+
+        root.querySelector('#roi-total-month').textContent = fmtMoney(totalMonthUsd);
+        root.querySelector('#roi-inc-rev').textContent = fmtMoney(incRevUsd);
+        root.querySelector('#roi-op-sav').textContent = fmtMoney(opSavUsd);
+        root.querySelector('#roi-annual').textContent = fmtMoney(annualUsd);
+        root.querySelector('#roi-payback').textContent = paybackText;
+
+        lastProjectionSummary = `Proyección Order & Pay: ${stores} local(es), ${orders} pedidos/día por local, ticket promedio ${fmtMoney(ticketUsd)}, ${kiosks} terminal(es)/local (+${upliftPct}% ticket estimado). Impacto mensual proyectado: ${fmtMoney(totalMonthUsd)} (payback orientativo ${paybackText}).`;
+      };
+
+      [elStores, elOrders, elTicket, elUplift, elSavings, elKiosks].forEach((inp) => {
+        inp?.addEventListener('input', recalc);
+      });
+
+      root.querySelectorAll('[data-roi-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.roiPreset];
+          if (!p) return;
+          root.querySelectorAll('[data-roi-preset]').forEach((b) => b.classList.toggle('active', b === btn));
+          elStores.value = p.stores;
+          elOrders.value = p.orders;
+          elTicket.value = p.ticket;
+          elUplift.value = p.uplift;
+          elSavings.value = p.savings;
+          elKiosks.value = p.kiosks;
+          recalc();
+        });
+      });
+
+      root.querySelectorAll('[data-roi-currency]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currency = btn.dataset.roiCurrency === 'ARS' ? 'ARS' : 'USD';
+          root.querySelectorAll('[data-roi-currency]').forEach((b) => b.classList.toggle('active', b === btn));
+          recalc();
+        });
+      });
+
+      root.querySelector('#roi-quote-btn')?.addEventListener('click', () => {
+        openQuickQuote({
+          area: 'Order & Pay (Gastronomía y Retail)',
+          item: `Order & Pay (${elStores.value} locales · ${Number(elStores.value) * Number(elKiosks.value)} terminales)`,
+          detail: lastProjectionSummary
+        });
+      });
+
+      recalc();
+    }
+
+    function bindArgentinaCoverageMap() {
+      const root = document.querySelector('[data-arg-map]');
+      if (!root) return;
+      const detailEl = root.querySelector('[data-arg-detail]');
+      const selectRegion = (regionId) => {
+        const reg = ARG_COVERAGE_REGIONS.find((r) => r.id === regionId);
+        if (!reg || !detailEl) return;
+        root.querySelectorAll('[data-arg-region]').forEach((el) => {
+          const active = el.getAttribute('data-arg-region') === regionId;
+          el.classList.toggle('active', active);
+          el.setAttribute('data-active', active ? 'true' : 'false');
+          if (el.getAttribute('role') === 'tab') el.setAttribute('aria-selected', String(active));
+        });
+        swapShowcaseBlocks([detailEl], () => {
+          detailEl.innerHTML = `
+            <div>
+              <div class="text-xs font-semibold text-[#ffad79]">${reg.hub}</div>
+              <h3 class="power-heading text-2xl sm:text-3xl text-[#eeeff1] mt-1">${reg.name}</h3>
+              <p class="text-sm text-[#a7a7ad] mt-2 leading-relaxed">${reg.structure}</p>
+            </div>
+            <div class="power-arg-region-stats">
+              <div><span>Ciudades principales</span><strong>${reg.cities}</strong></div>
+              <div><span>Esquema de atención</span><strong>${reg.response}</strong></div>
+              <div><span>Alcance</span><strong>${reg.scope}</strong></div>
+            </div>
+            <div class="power-chapter-actions">
+              <button type="button" data-quick-quote="Servicio Técnico y Continuidad Operativa" data-quick-item="Cobertura técnica — ${reg.name}" class="power-cta">
+                <span>Consultar cobertura en ${reg.name}</span>
+              </button>
+            </div>
+          `;
+        });
+      };
+
+      root.querySelectorAll('[data-arg-region]').forEach((el) => {
+        el.addEventListener('click', () => selectRegion(el.dataset.argRegion));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectRegion(el.dataset.argRegion);
+          }
+        });
+      });
+    }
+
+    const siteHeader = document.getElementById('site-header');
+
     function commitRouteMount(safeId, updateHash, opts = {}, prevVisual = null) {
       currentRouteId = safeId;
       const page = ALL_ROUTES[safeId];
       currentSections = page.sections;
       document.title = page.title;
+      if (siteHeader) siteHeader.classList.toggle('is-landing-mode', Boolean(page.isLanding));
 
       if (updateHash) {
         const nextHash = safeId === 'home' ? '#/' : `#/${safeId}`;
@@ -4925,19 +5820,22 @@
       pageRoot.innerHTML = currentSections.map((sec, i) => renderSectionHTML(sec, i)).join('') + `
         <footer class="relative z-10 pointer-events-auto border-t border-white/10 py-8 px-6 sm:px-10 pb-24 sm:pb-12">
           <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-xs text-[#87888d]">
-            <span>© POWER 2026 — Todos los derechos reservados</span>
+            <span>© POWER 2026 — Power Consultant S.A. · ISO 9001</span>
             <div class="flex flex-wrap gap-x-6 gap-y-2 text-[#a7a7ad]">
+              <button type="button" data-route="order-and-pay" class="hover:text-[#ffad79] cursor-pointer">Order &amp; Pay (ROI)</button>
               <button type="button" data-route="servicio-tecnico" class="hover:text-[#ffad79] cursor-pointer">Servicio técnico</button>
-              <button type="button" data-route="ingenieria-fabricacion" class="hover:text-[#ffad79] cursor-pointer">Ingeniería</button>
-              <button type="button" data-route="soluciones" class="hover:text-[#ffad79] cursor-pointer">Soluciones Ω</button>
+              <button type="button" data-route="soluciones" class="hover:text-[#ffad79] cursor-pointer">Soluciones</button>
               <button type="button" data-route="equipos" class="hover:text-[#ffad79] cursor-pointer">Equipos</button>
-              <button type="button" data-route="proyectos" class="hover:text-[#ffad79] cursor-pointer">Proyectos</button>
+              <button type="button" data-route="ingenieria-fabricacion" class="hover:text-[#ffad79] cursor-pointer">Ingeniería</button>
               <button type="button" data-route="contacto" class="hover:text-[#ffad79] cursor-pointer">Contacto</button>
             </div>
             <button type="button" data-action="to-top" class="text-[#a7a7ad] hover:text-[#ffad79] font-semibold cursor-pointer">Volver arriba</button>
           </div>
         </footer>
       `;
+
+      bindRoiCalculator();
+      bindArgentinaCoverageMap();
 
       // Rebuild right-side vertical stage indicator
       scrollNavInner.innerHTML = `
@@ -4988,6 +5886,12 @@
           btn.addEventListener('click', () => selectArea(btn.dataset.contactArea || 'Consulta general'));
         });
 
+        // Default form area on dedicated landing pages (e.g. Google Ads Order & Pay)
+        const formSec = currentSections.find((s) => s.contactForm);
+        if (formSec?.defaultFormArea && !pendingQuote) {
+          selectArea(formSec.defaultFormArea);
+        }
+
         // Apply prefilled model/solution context if coming from a product or solution CTA
         if (pendingQuote && chipSlot) {
           const { area, item } = pendingQuote;
@@ -5020,6 +5924,7 @@
           const area = String(fd.get('area') || 'Consulta general');
           const msg = String(fd.get('message') || '').trim();
           const refItem = pendingQuote?.item || null;
+          const utmSummary = getCapturedUtmSummary();
           const subjectRaw = `[POWER Web] ${refItem ? `${refItem} — ` : ''}${area} - ${name}`;
           const bodyLines = [
             `Nombre/Empresa: ${name}`,
@@ -5028,6 +5933,7 @@
             city ? `Ciudad/Provincia: ${city}` : null,
             `Área: ${area}`,
             refItem ? `Referencia: ${refItem}` : null,
+            utmSummary ? `Campaña: ${utmSummary}` : null,
             '',
             'Consulta:',
             msg
@@ -5075,7 +5981,7 @@
         });
       }
 
-      // Observe sections for smooth GPU-composited reveal animations
+      // Observe sections for snappy, non-blocking reveal animations (pre-reveals 160px ahead of viewport!)
       if (window._powerRevealObserver) window._powerRevealObserver.disconnect();
       window._powerRevealObserver = new IntersectionObserver((entries) => {
         for (const entry of entries) {
@@ -5084,7 +5990,7 @@
             window._powerRevealObserver.unobserve(entry.target);
           }
         }
-      }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
+      }, { threshold: 0.01, rootMargin: '160px 0px 160px 0px' });
       pageRoot.querySelectorAll('.reveal-section:not(.is-hero)').forEach((el) => {
         window._powerRevealObserver.observe(el);
       });
@@ -5140,7 +6046,7 @@
           fromModel: prevVisual.model,
           toModel: m0,
           elapsedSec: 0.0,
-          duration: 0.82,
+          duration: 0.52,
           startPos: prevVisual.pos,
           startScale: prevVisual.scale,
           startRotX: prevVisual.rotX,
@@ -5180,7 +6086,7 @@
       routeSwapTimer = setTimeout(() => {
         routeSwapTimer = null;
         commitRouteMount(safeId, updateHash, opts, prevVisual);
-      }, 150);
+      }, 75);
     }
 
     // Native Studio Lightbox Controller with declarative closedby="any" + spec-compliant fallback
@@ -5190,6 +6096,7 @@
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
     const lightboxRouteBtn = document.getElementById('lightbox-route-btn');
+    const lightboxQuoteBtn = document.getElementById('lightbox-quote-btn');
     const lightboxClose = document.getElementById('lightbox-close');
     let activeLightboxSlug = null;
 
@@ -5208,7 +6115,6 @@
 
     if (lightboxClose && lightboxDialog) {
       lightboxClose.addEventListener('click', () => lightboxDialog.close());
-      // Fallback for browsers without native <dialog closedby="any"> support
       if (!('closedBy' in HTMLDialogElement.prototype)) {
         lightboxDialog.addEventListener('click', (event) => {
           if (event.target !== lightboxDialog) return;
@@ -5228,9 +6134,153 @@
           navigateTo(`equipo-${activeLightboxSlug}`);
         }
       });
+      lightboxQuoteBtn?.addEventListener('click', () => {
+        const prod = OMEGA_PRODUCTS.find((p) => p.slug === activeLightboxSlug);
+        lightboxDialog.close();
+        openQuickQuote({
+          area: 'Equipos Omega y Cajeros',
+          item: prod ? prod.title : ''
+        });
+      });
     }
 
-    // Smooth DOM cross-fade synchronized with 3D hardware morph (zero jarring instant text snaps!)
+    // Instant Quick-Quote Modal Controller (1-click lead capture from any screen)
+    const qqDialog = document.getElementById('quick-quote-dialog');
+    const qqClose = document.getElementById('qq-close');
+    const qqForm = document.getElementById('power-quick-quote-form');
+    const qqReceipt = document.getElementById('power-qq-receipt');
+    const qqContextSlot = document.getElementById('qq-context-slot');
+    const qqAreaInput = document.getElementById('qq-area');
+    const qqMsgInput = document.getElementById('qq-msg');
+    const qqDirectWa = document.getElementById('qq-direct-wa');
+    let qqActiveItem = '';
+
+    function selectQuickQuoteArea(targetArea) {
+      if (!qqForm) return;
+      const btns = Array.from(qqForm.querySelectorAll('[data-qq-area]'));
+      const matched = btns.find((b) => b.dataset.qqArea === targetArea)
+        || btns.find((b) => targetArea && b.dataset.qqArea.toLowerCase().includes(targetArea.toLowerCase().split(' ')[0]))
+        || btns[0];
+      const finalVal = matched ? matched.dataset.qqArea : (targetArea || 'Order & Pay (Gastronomía y Retail)');
+      if (qqAreaInput) qqAreaInput.value = finalVal;
+      btns.forEach((b) => {
+        const active = b.dataset.qqArea === finalVal;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+    }
+
+    function openQuickQuote({ area = 'Order & Pay (Gastronomía y Retail)', item = '', detail = '' } = {}) {
+      if (!qqDialog || !qqForm) {
+        pendingQuote = { area, item };
+        navigateTo('contacto', true, { scrollToId: 'sec-s1' });
+        return;
+      }
+      qqActiveItem = item || '';
+      qqReceipt?.classList.add('hidden');
+      qqForm.classList.remove('hidden');
+      selectQuickQuoteArea(area);
+      if (qqContextSlot) {
+        qqContextSlot.innerHTML = item
+          ? `<div class="power-quote-context"><span>Referencia: <strong class="text-[#ffad79]">${item}</strong></span><button type="button" id="qq-clear-ref" aria-label="Quitar referencia">&times;</button></div>`
+          : '';
+        document.getElementById('qq-clear-ref')?.addEventListener('click', () => {
+          qqActiveItem = '';
+          qqContextSlot.innerHTML = '';
+        });
+      }
+      if (qqMsgInput) {
+        qqMsgInput.value = detail
+          ? detail
+          : (item ? `Solicito cotización y alcance técnico para ${item}. ` : '');
+      }
+      if (qqDirectWa) {
+        const waMsg = item
+          ? `Hola POWER, quiero cotizar: ${item}${detail ? `\n${detail}` : ''}`
+          : 'Hola POWER, quiero solicitar una cotización técnica.';
+        qqDirectWa.href = `https://wa.me/5491128252850?text=${encodeURIComponent(waMsg)}`;
+      }
+      if (!qqDialog.open) qqDialog.showModal();
+    }
+
+    if (qqDialog && qqForm) {
+      qqClose?.addEventListener('click', () => qqDialog.close());
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        qqDialog.addEventListener('click', (event) => {
+          if (event.target !== qqDialog) return;
+          const r = qqDialog.getBoundingClientRect();
+          const inside = r.top <= event.clientY && event.clientY <= r.top + r.height && r.left <= event.clientX && event.clientX <= r.left + r.width;
+          if (!inside) qqDialog.close();
+        });
+      }
+      qqForm.querySelectorAll('[data-qq-area]').forEach((btn) => {
+        btn.addEventListener('click', () => selectQuickQuoteArea(btn.dataset.qqArea));
+      });
+      qqForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(qqForm);
+        const name = String(fd.get('name') || '').trim();
+        const email = String(fd.get('email') || '').trim();
+        const phone = String(fd.get('phone') || '').trim();
+        const city = String(fd.get('city') || '').trim();
+        const area = String(fd.get('area') || 'Consulta comercial');
+        const msg = String(fd.get('message') || '').trim();
+        const utmSummary = getCapturedUtmSummary();
+        const subjectRaw = `[POWER Cotización] ${qqActiveItem ? `${qqActiveItem} — ` : ''}${area} - ${name}`;
+        const bodyLines = [
+          `Nombre/Empresa: ${name}`,
+          `Email: ${email}`,
+          phone ? `Teléfono/WhatsApp: ${phone}` : null,
+          city ? `Ciudad/Provincia: ${city}` : null,
+          `Línea: ${area}`,
+          qqActiveItem ? `Referencia: ${qqActiveItem}` : null,
+          utmSummary ? `Campaña: ${utmSummary}` : null,
+          '',
+          'Detalle:',
+          msg
+        ].filter((l) => l !== null);
+        const plainSummary = bodyLines.join('\n');
+        const mailHref = `mailto:info@pc-sa.com.ar?subject=${encodeURIComponent(subjectRaw)}&body=${encodeURIComponent(plainSummary)}`;
+        const waHref = `https://wa.me/5491128252850?text=${encodeURIComponent(`Hola POWER, envío solicitud de cotización:\n${plainSummary}`)}`;
+
+        qqForm.classList.add('hidden');
+        if (qqContextSlot) qqContextSlot.innerHTML = '';
+        if (qqReceipt) {
+          qqReceipt.classList.remove('hidden');
+          qqReceipt.innerHTML = `
+            <div>
+              <div class="text-xs font-semibold text-[#ffad79]">Solicitud preparada — elegí el canal de envío</div>
+              <p class="text-sm text-[#a7a7ad] mt-1">Tu resumen comercial quedó armado para despachar directo al equipo de POWER:</p>
+            </div>
+            <div class="power-form-receipt__meta">
+              <div><span>Contacto</span><strong>${name}</strong></div>
+              <div><span>Línea</span><strong>${area}</strong></div>
+              <div><span>Teléfono</span><strong>${phone || email}</strong></div>
+              <div><span>Referencia</span><strong>${qqActiveItem || city || 'Argentina'}</strong></div>
+            </div>
+            <div class="power-chapter-actions">
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="power-cta"><span>Enviar por WhatsApp</span></a>
+              <a href="${mailHref}" class="power-editorial-link"><span>Enviar por correo</span>${ARROW_ICON}</a>
+              <button type="button" id="qq-copy-btn" class="power-editorial-link"><span>Copiar resumen</span></button>
+            </div>
+            <div>
+              <button type="button" id="qq-edit-btn" class="text-xs text-[#87888d] hover:text-[#eeeff1] cursor-pointer underline">Modificar datos</button>
+            </div>
+          `;
+          document.getElementById('qq-copy-btn')?.addEventListener('click', () => {
+            navigator.clipboard?.writeText(plainSummary);
+            showToast('Resumen de cotización copiado al portapapeles.');
+          });
+          document.getElementById('qq-edit-btn')?.addEventListener('click', () => {
+            qqReceipt.classList.add('hidden');
+            qqForm.classList.remove('hidden');
+          });
+        }
+        showToast('Solicitud lista — elegí WhatsApp o Correo.');
+      });
+    }
+
+    // Smooth DOM cross-fade synchronized with 3D hardware morph (snappy 90ms cadence!)
     function swapShowcaseBlocks(blocks, applyUpdate) {
       const valid = blocks.filter(Boolean);
       if (prefersReducedMotion || valid.length === 0) {
@@ -5244,7 +6294,7 @@
       const timer = setTimeout(() => {
         applyUpdate();
         requestAnimationFrame(() => valid.forEach((el) => el.classList.remove('is-swapping')));
-      }, 150);
+      }, 90);
       valid.forEach((el) => { el._swapTimer = timer; });
     }
 
@@ -5263,19 +6313,23 @@
 
       const metaBlock = document.querySelector('#sec-equipos .power-home-showcase-meta');
       const applyHomeDOM = () => {
+        const roleEl = document.getElementById('home-photo-role');
         const titleEl = document.getElementById('home-photo-title');
         const thesisEl = document.getElementById('home-photo-thesis');
         const descEl = document.getElementById('home-photo-desc');
+        const quoteBtn = document.getElementById('home-photo-quote-btn');
         const detailBtn = document.getElementById('home-photo-detail-btn');
         const zoomBtn = document.getElementById('home-photo-zoom-btn');
+        if (roleEl) roleEl.textContent = PRODUCT_ROLE_TAGS[prod.slug] || 'Línea Omega — Hardware propio';
         if (titleEl) titleEl.textContent = prod.title;
         if (thesisEl) thesisEl.textContent = prod.thesis;
         if (descEl) descEl.textContent = prod.summary;
-        if (detailBtn) {
-          detailBtn.dataset.route = `equipo-${prod.slug}`;
-          const sp = detailBtn.querySelector('span');
-          if (sp) sp.textContent = `Ver ficha ${prod.title}`;
+        if (quoteBtn) {
+          quoteBtn.dataset.quickItem = prod.title;
+          const sp = quoteBtn.querySelector('span');
+          if (sp) sp.textContent = `Cotizar ${prod.title}`;
         }
+        if (detailBtn) detailBtn.dataset.route = `equipo-${prod.slug}`;
         if (zoomBtn) zoomBtn.dataset.lightboxSlug = prod.slug;
       };
 
@@ -5294,7 +6348,7 @@
               fromSlug: prevSlug,
               toSlug: nextSlug,
               elapsedSec: 0.0,
-              duration: 0.92
+              duration: 0.60
             };
           }
         }
@@ -5329,18 +6383,23 @@
         const thesisEl = document.getElementById('eq-stage-thesis');
         const descEl = document.getElementById('eq-stage-desc');
         const specsEl = document.getElementById('eq-stage-specs');
+        const quoteBtn = document.getElementById('eq-stage-quote-btn');
         const detailBtn = document.getElementById('eq-stage-detail-btn');
+        const pdfBtn = document.getElementById('eq-stage-pdf-btn');
         const zoomBtn = document.getElementById('eq-stage-zoom-btn');
-        if (catEl) catEl.textContent = prod.category;
+        const isFlag = FLAGSHIP_PRODUCT_SLUGS.has(prod.slug);
+        if (catEl) catEl.innerHTML = `${prod.category}${isFlag ? '<span class="power-tier-tag">Destacado</span>' : ''}`;
         if (titleEl) titleEl.textContent = prod.title;
         if (thesisEl) thesisEl.textContent = prod.thesis;
         if (descEl) descEl.textContent = prod.summary;
         if (specsEl) specsEl.innerHTML = renderEquiposSpecsHTML(prod);
-        if (detailBtn) {
-          detailBtn.dataset.route = `equipo-${prod.slug}`;
-          const sp = detailBtn.querySelector('span');
-          if (sp) sp.textContent = `Abrir ficha ${prod.title}`;
+        if (quoteBtn) {
+          quoteBtn.dataset.quickItem = prod.title;
+          const sp = quoteBtn.querySelector('span');
+          if (sp) sp.textContent = `Cotizar ${prod.title}`;
         }
+        if (detailBtn) detailBtn.dataset.route = `equipo-${prod.slug}`;
+        if (pdfBtn) pdfBtn.dataset.downloadPdf = prod.slug;
         if (zoomBtn) zoomBtn.dataset.lightboxSlug = prod.slug;
       };
 
@@ -5359,7 +6418,7 @@
               fromSlug: prevSlug,
               toSlug: nextSlug,
               elapsedSec: 0.0,
-              duration: 0.92
+              duration: 0.60
             };
           }
         }
@@ -5424,7 +6483,7 @@
         return;
       }
 
-      // Inner /#/equipos category filter (underlined tabs)
+      // Inner /#/equipos category & flagship tier filter (underlined tabs)
       const eqFilterBtn = e.target.closest('[data-eq-filter]');
       if (eqFilterBtn) {
         const cat = eqFilterBtn.dataset.eqFilter;
@@ -5433,7 +6492,9 @@
         let firstVisibleSlug = null;
         let currentStillVisible = false;
         document.querySelectorAll('#eq-stage-dock [data-eq-select]').forEach((btn) => {
-          const match = cat === 'all' || btn.dataset.eqCat === cat;
+          const match = cat === 'all'
+            || (cat === 'destacados' && btn.dataset.eqTier === 'flagship')
+            || btn.dataset.eqCat === cat;
           btn.style.display = match ? '' : 'none';
           if (match && !firstVisibleSlug) firstVisibleSlug = btn.dataset.eqSelect;
           if (match && btn.dataset.eqSelect === activeEquiposSlug) currentStillVisible = true;
@@ -5441,6 +6502,39 @@
         if (!currentStillVisible && firstVisibleSlug) {
           selectEquiposStageModel(firstVisibleSlug);
         }
+        return;
+      }
+
+      // Inner /#/soluciones 5-vertical filter tabs
+      const solFilterBtn = e.target.closest('[data-sol-filter]');
+      if (solFilterBtn) {
+        const vert = solFilterBtn.dataset.solFilter;
+        const wrap = solFilterBtn.closest('[data-sol-table-wrap]');
+        if (!wrap) return;
+        wrap.querySelectorAll('[data-sol-filter]').forEach((b) => b.classList.toggle('active', b === solFilterBtn));
+        wrap.querySelectorAll('[data-sol-vertical]').forEach((li) => {
+          const match = vert === 'all' || li.dataset.solVertical === vert;
+          li.style.display = match ? '' : 'none';
+        });
+        return;
+      }
+
+      // Instant 1-click Quick-Quote Modal
+      const quickQuoteBtn = e.target.closest('[data-quick-quote]');
+      if (quickQuoteBtn) {
+        e.preventDefault();
+        openQuickQuote({
+          area: quickQuoteBtn.dataset.quickQuote || 'Consulta comercial',
+          item: quickQuoteBtn.dataset.quickItem || ''
+        });
+        return;
+      }
+
+      // Downloadable Branded Technical Datasheet (PDF / Print)
+      const pdfBtn = e.target.closest('[data-download-pdf]');
+      if (pdfBtn) {
+        e.preventDefault();
+        openProductPdfSheet(pdfBtn.dataset.downloadPdf);
         return;
       }
 
@@ -6627,12 +7721,14 @@
 
       composer.render();
 
-      // Dismiss showroom entrance curtain cleanly right after WebGL Frame 1 paints
+      // Dismiss showroom entrance curtain immediately (zero navigation drag!)
       if (!window._powerIntroDismissed) {
         window._powerIntroDismissed = true;
         const introEl = document.getElementById('power-intro');
         if (introEl) {
-          setTimeout(() => introEl.classList.add('is-done'), prefersReducedMotion ? 0 : 480);
+          let seen = false;
+          try { seen = sessionStorage.getItem('power_intro_seen') === '1'; sessionStorage.setItem('power_intro_seen', '1'); } catch {}
+          setTimeout(() => introEl.classList.add('is-done'), (prefersReducedMotion || seen) ? 0 : 100);
         }
       }
     }
